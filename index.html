@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amina-Rasma</title>
 <meta name="theme-color" content="#1F6B52">
-<meta name="description" content="Suivi des ventes et des crédits">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="description" content="Suivi des ventes, du stock, des dépenses et des crédits">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Amina-Rasma">
@@ -18,7 +18,7 @@
 [hidden] { display: none !important; }
 body { margin: 0; }
 :root {
-  /* Layout: one-column phone app. Sticky header, three bottom tabs, floating "Ajouter" pill, bottom sheets for forms. */
+  /* Layout: one-column phone app. Welcome/lock screen first, then sticky header, five bottom tabs, floating "Ajouter" pill, bottom sheets for forms. */
   --bg: #F2F4F1;
   --surface: #FFFFFF;
   --fg: #16211C;
@@ -78,9 +78,27 @@ body::before {
 .wrap { max-width: 560px; margin: 0 auto; }
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; }
-.money, .big, dd { font-variant-numeric: tabular-nums; }
+.money, .big, dd, .qty { font-variant-numeric: tabular-nums; }
 .money { white-space: nowrap; }
 .muted { color: var(--muted); }
+.pos { color: var(--ok); }
+.neg { color: var(--bad); }
+.tiny { font-size: 12px; }
+
+/* welcome / lock screen */
+.gate { max-width: 480px; margin: 0 auto; padding-block: 44px 40px; display: flex; flex-direction: column; gap: 20px; }
+.tri { display: flex; gap: 6px; }
+.tri span { width: 44px; height: 8px; border-radius: 4px; }
+.brand { font-family: var(--font-display); font-size: 46px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 700; }
+.lead { font-size: 17px; color: var(--muted); max-width: 38ch; }
+.feat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.feat li { display: flex; gap: 12px; align-items: flex-start; }
+.feat .dot { margin-top: 6px; }
+.feat b { display: block; }
+.feat span.d { color: var(--muted); font-size: 14px; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.linkbtn { border: 0; background: transparent; color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; padding: 4px 2px; }
 
 .top {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
@@ -88,11 +106,15 @@ button { font: inherit; color: inherit; }
   padding: 14px 0 10px;
 }
 h1 { font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: -0.01em; }
+.tools { display: flex; align-items: center; gap: 8px; }
+.iconbtn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.iconbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 2px; }
 .seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 
 main { display: flex; flex-direction: column; gap: 18px; padding-top: 6px; }
+.hello { color: var(--muted); font-size: 14px; }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .section-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -114,6 +136,7 @@ main { display: flex; flex-direction: column; gap: 18px; padding-top: 6px; }
 .kv4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
 .kv4 dt { font-size: 12px; color: var(--muted); }
 .kv4 dd { margin: 0; font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+.stockline { margin-top: 12px; font-size: 14px; color: var(--muted); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { position: relative; }
@@ -135,6 +158,7 @@ main { display: flex; flex-direction: column; gap: 18px; padding-top: 6px; }
 .r-sub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .r-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
 .r-side .money { font-weight: 700; }
+.qty { font-family: var(--font-display); font-size: 24px; font-weight: 700; line-height: 1; }
 
 .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .badge.ok { background: var(--ok-bg); color: var(--ok); }
@@ -149,6 +173,7 @@ main { display: flex; flex-direction: column; gap: 18px; padding-top: 6px; }
 .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
 .btn.danger { background: transparent; color: var(--bad); border: 1.5px solid var(--bad); }
 .btn.small { padding: 8px 12px; font-size: 14px; }
+.btn:disabled { opacity: 0.6; }
 
 details.closed summary { cursor: pointer; font-weight: 600; color: var(--muted); padding: 4px 0; }
 details.closed .list { margin-top: 8px; }
@@ -158,10 +183,10 @@ details.closed .list { margin-top: 8px; }
 
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
-  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-  display: flex; gap: 4px; justify-content: center;
+  padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
+  display: flex; gap: 2px; justify-content: center;
 }
-.tabs button { flex: 1; max-width: 190px; border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tabs button { flex: 1; max-width: 110px; min-width: 0; border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
 .tabs button[aria-current="page"] { color: var(--accent); }
 .tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -176,7 +201,7 @@ details.closed .list { margin-top: 8px; }
 .sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
 .scrim { position: absolute; inset: 0; background: var(--scrim); }
 .panel {
-  position: relative; width: 100%; max-width: 560px; max-height: 92dvh; max-height: 92vh; overflow-y: auto;
+  position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
   background: var(--bg); border-radius: 20px 20px 0 0;
   padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   display: flex; flex-direction: column; gap: 14px;
@@ -185,13 +210,13 @@ details.closed .list { margin-top: 8px; }
 @media (prefers-reduced-motion: no-preference) { .panel { animation: rise 0.2s ease-out; } @keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } } }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .panel-head h2 { font-family: var(--font-display); font-size: 21px; overflow-wrap: anywhere; min-width: 0; }
-.x { border: 0; background: var(--surface); border: 1px solid var(--line); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; flex: none; }
+.x { background: var(--surface); border: 1px solid var(--line); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; flex: none; }
 
 form { display: flex; flex-direction: column; gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .field > label, .legend { font-size: 13px; font-weight: 700; color: var(--muted); }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-input[type="text"], input[type="number"], input[type="date"], textarea, select {
+input[type="text"], input[type="number"], input[type="date"], input[type="password"], textarea, select {
   width: 100%; min-width: 0; font: inherit; font-size: 16px; color: var(--fg); background: var(--surface);
   border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
 }
@@ -210,6 +235,11 @@ textarea { resize: vertical; min-height: 72px; }
 .payform { flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; }
 .payform input { flex: 1 1 120px; }
 .msgbox { display: flex; flex-direction: column; gap: 8px; }
+.tblwrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { font-size: 12px; color: var(--muted); font-weight: 700; }
+th:first-child, td:first-child { text-align: left; }
 
 .toast {
   position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
@@ -217,36 +247,51 @@ textarea { resize: vertical; min-height: 72px; }
   background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 14px; text-align: center;
 }
 </style>
-
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <h1>Amina-Rasma</h1>
-    <div class="seg" id="period" role="group" aria-label="Période">
-      <button type="button" data-act="period" data-period="month" aria-pressed="true">Ce mois</button>
-      <button type="button" data-act="period" data-period="all" aria-pressed="false">Tout</button>
-    </div>
-  </header>
-  <main id="view" aria-live="polite"></main>
-  <div class="status" id="status"></div>
+
+<div id="gate" hidden></div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header class="top">
+      <h1>Amina-Rasma</h1>
+      <div class="tools">
+        <div class="seg" id="period" role="group" aria-label="Période">
+          <button type="button" data-act="period" data-period="month" aria-pressed="true">Ce mois</button>
+          <button type="button" data-act="period" data-period="all" aria-pressed="false">Tout</button>
+        </div>
+        <button type="button" class="iconbtn" data-act="lock" aria-label="Verrouiller l’appli">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+        </button>
+      </div>
+    </header>
+    <main id="view" aria-live="polite"></main>
+    <div class="status" id="status"></div>
+  </div>
+
+  <button type="button" class="fab" id="fab" data-act="open-add">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter
+  </button>
+
+  <nav class="tabs" aria-label="Navigation">
+    <button type="button" data-act="tab" data-tab="home" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Résumé
+    </button>
+    <button type="button" data-act="tab" data-tab="sales">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Ventes
+    </button>
+    <button type="button" data-act="tab" data-tab="stock">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg>Stock
+    </button>
+    <button type="button" data-act="tab" data-tab="expenses">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/></svg>Dépenses
+    </button>
+    <button type="button" data-act="tab" data-tab="credits">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Crédits
+    </button>
+  </nav>
 </div>
-
-<button type="button" class="fab" id="fab" data-act="open-add">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter
-</button>
-
-<nav class="tabs" aria-label="Navigation">
-  <button type="button" data-act="tab" data-tab="home" aria-current="page">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Résumé
-  </button>
-  <button type="button" data-act="tab" data-tab="sales">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Ventes
-  </button>
-  <button type="button" data-act="tab" data-tab="credits">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Crédits
-  </button>
-</nav>
 
 <div class="sheet" id="sheet" hidden>
   <div class="scrim" data-act="close"></div>
@@ -266,17 +311,21 @@ textarea { resize: vertical; min-height: 72px; }
     pret:    { label: 'Prêt d’argent', color: 'var(--pret)',    one: 'Prêt d’argent', ph: 'Argent prêté' }
   };
   var SALES = ['habits', 'savons', 'gateaux'];
+  var K = {
+    E: 'carnet_ventes_v1', P: 'amina_produits_v1', X: 'amina_depenses_v1',
+    ACC: 'amina_compte_v1', STAY: 'amina_rester_v1', SESS: 'amina_session_v1'
+  };
 
-  var entries = [];
-  var loaded = false;
+  var entries = [], products = [], expenses = [];
+  var S = {};
+  var account = null;
   var tab = 'home';
   var period = 'month';
   var filterAct = 'all';
-  var sheet = null;       // {type:'add'} | {type:'entry', id} | {type:'person', key}
-  var store = null;
-  var mode = 'loading';   // 'cloud' | 'local' | 'loading'
+  var filterX = 'all';
+  var sheet = null;
+  var gateMode = 'main';
   var errorNote = '';
-  var chain = Promise.resolve();
 
   function $(s) { return document.querySelector(s); }
   function esc(s) {
@@ -286,59 +335,179 @@ textarea { resize: vertical; min-height: 72px; }
   }
   var nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
   function fmt(n) { return nf.format(Math.round(n || 0)) + ' FCFA'; }
+  function num(n) { return nf.format(Math.round(n || 0)); }
   function pad(n) { return String(n).padStart(2, '0'); }
   function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function dateFr(s) {
     if (!s) return '';
     var p = String(s).split('-');
-    if (p.length !== 3) return esc(s);
+    if (p.length !== 3) return String(s);
     return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   }
-  function run(fn) { var p = chain.then(fn); chain = p.catch(function () {}); return p; }
-
-  // ---------- derived values ----------
-  function paid(e) { return (e.payments || []).reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0); }
-  function bal(e) { return Math.max(0, (Number(e.amount) || 0) - paid(e)); }
-  function isLate(e) { return bal(e) > 0 && e.due && e.due < todayStr(); }
-  function pkey(name) { return String(name || '').trim().toLowerCase(); }
-  function inPeriod(e) { return period === 'all' || String(e.date || '').slice(0, 7) === todayStr().slice(0, 7); }
-  function stats(list) {
-    var r = { sales: 0, paid: 0, left: 0, profit: 0, hasCost: false, count: list.length };
-    list.forEach(function (e) {
-      var a = Number(e.amount) || 0;
-      r.sales += a;
-      r.paid += Math.min(paid(e), a);
-      if (e.cost !== null && e.cost !== undefined && e.cost !== '') { r.hasCost = true; r.profit += a - Number(e.cost); }
-    });
-    r.left = r.sales - r.paid;
-    return r;
-  }
-  function sortByDateDesc(a, b) {
-    return String(b.date || '').localeCompare(String(a.date || '')) || (b.created || 0) - (a.created || 0);
-  }
+  function sum(list, f) { return list.reduce(function (s, x) { return s + (Number(f(x)) || 0); }, 0); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
 
   // ---------- storage ----------
-  function makeLocalStore(reason) {
-    var KEY = 'carnet_ventes_v1';
+  function makeStore(key, onChange) {
     var mem = [];
-    var cb = null;
-    try { var raw = localStorage.getItem(KEY); if (raw) mem = JSON.parse(raw) || []; } catch (e) {}
-    function persist() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} if (cb) cb(mem.slice(), false); }
+    try { var raw = localStorage.getItem(key); if (raw) mem = JSON.parse(raw) || []; } catch (e) { mem = []; }
+    function persist() {
+      if (!lsSet(key, JSON.stringify(mem))) errorNote = 'Impossible d’enregistrer sur ce téléphone. Ferme la navigation privée et réessaie.';
+      onChange(mem.slice());
+    }
     return {
-      mode: 'local', reason: reason,
-      subscribe: function (f) { cb = f; setTimeout(function () { cb(mem.slice(), false); }, 0); return function () {}; },
-      add: function (o) { mem.push(Object.assign({ id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, o)); persist(); return Promise.resolve(); },
-      update: function (id, patch) { mem = mem.map(function (e) { return e.id === id ? Object.assign({}, e, patch) : e; }); persist(); return Promise.resolve(); },
-      remove: function (id) { mem = mem.filter(function (e) { return e.id !== id; }); persist(); return Promise.resolve(); }
+      list: function () { return mem.slice(); },
+      add: function (o) {
+        var id = o.id || ('l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+        mem.push(Object.assign({}, o, { id: id }));
+        persist();
+        return id;
+      },
+      update: function (id, patch) { mem = mem.map(function (x) { return x.id === id ? Object.assign({}, x, patch) : x; }); persist(); },
+      remove: function (id) { mem = mem.filter(function (x) { return x.id !== id; }); persist(); }
     };
   }
 
-  function initStore() {
-    store = makeLocalStore();
-    mode = 'local';
-    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
-    store.subscribe(function (list) { entries = list; loaded = true; render(); });
+  // ---------- derived values ----------
+  function paid(e) { return sum(e.payments || [], function (p) { return p.amount; }); }
+  function bal(e) { return Math.max(0, (Number(e.amount) || 0) - paid(e)); }
+  function isLate(e) { return bal(e) > 0 && e.due && e.due < todayStr(); }
+  function pkey(name) { return String(name || '').trim().toLowerCase(); }
+  function inPeriod(x) { return period === 'all' || String(x.date || '').slice(0, 7) === todayStr().slice(0, 7); }
+  function sortByDateDesc(a, b) {
+    return String(b.date || '').localeCompare(String(a.date || '')) || (b.created || 0) - (a.created || 0);
+  }
+  function lotsIn(p) { return sum(p.lots || [], function (l) { return l.qty; }); }
+  function soldQty(p) { return sum(entries.filter(function (e) { return e.productId === p.id; }), function (e) { return e.qty || 1; }); }
+  function remain(p) { return lotsIn(p) - soldQty(p); }
+  function avgCost(p) {
+    var q = lotsIn(p);
+    return q ? sum(p.lots || [], function (l) { return (Number(l.qty) || 0) * (Number(l.unitCost) || 0); }) / q : 0;
+  }
+  function soldToday(p) {
+    var t = todayStr();
+    return sum(entries.filter(function (e) { return e.productId === p.id && e.date === t; }), function (e) { return e.qty || 1; });
+  }
+  function actStats(a) {
+    var es = entries.filter(function (e) { return e.activity === a && inPeriod(e); });
+    var xs = expenses.filter(function (x) { return x.activity === a && inPeriod(x); });
+    var sales = sum(es, function (e) { return e.amount; });
+    var cogs = sum(es, function (e) { return e.cost; });
+    var exp = sum(xs, function (x) { return x.amount; });
+    return { count: es.length, sales: sales, costs: cogs + exp, profit: sales - cogs - exp, owed: sum(es, bal) };
+  }
+  function productsOf(a) { return products.filter(function (p) { return p.activity === a; }); }
+
+  // ---------- account ----------
+  function loadAccount() {
+    var raw = lsGet(K.ACC);
+    if (!raw) return null;
+    try { var a = JSON.parse(raw); return a && a.hash ? a : null; } catch (e) { return null; }
+  }
+  function randomSalt() {
+    try { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a).map(function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+    catch (e) { return String(Math.random()).slice(2) + String(Date.now()); }
+  }
+  async function hashPin(pin, salt) {
+    try {
+      var enc = new TextEncoder();
+      var key = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+      var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, key, 256);
+      return Array.from(new Uint8Array(bits)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    } catch (e) {
+      var h = 5381, s = salt + pin;
+      for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+      return 'w' + h;
+    }
+  }
+
+  // ---------- welcome / lock screen ----------
+  function renderGate() {
+    var feats = [
+      ['habits', 'Habits', 'Prix d’achat, prix de vente, bénéfice et stock restant.'],
+      ['savons', 'Savons', 'Combien pris, vendus aujourd’hui, combien il reste.'],
+      ['gateaux', 'Gâteaux', 'Farine, sucre, sachets : tes dépenses, puis ton bénéfice.'],
+      ['pret', 'Crédits', 'Qui a pris quoi, combien il doit, ce qu’il a remboursé.']
+    ];
+    var h = '<div class="gate"><div class="tri" aria-hidden="true"><span style="background:var(--habits)"></span><span style="background:var(--savons)"></span><span style="background:var(--gateaux)"></span></div>' +
+      '<h1 class="brand">Amina-Rasma</h1>' +
+      '<p class="lead">Ton carnet pour suivre ce que tu vends, ce que tu dépenses et ce que les gens te doivent.</p>' +
+      '<ul class="feat">' + feats.map(function (f) {
+        return '<li><span class="dot" style="background:var(--' + f[0] + ')"></span><div><b>' + f[1] + '</b><span class="d">' + f[2] + '</span></div></li>';
+      }).join('') + '</ul>';
+    if (gateMode === 'forgot') {
+      h += '<section class="card msgbox"><h2 class="section-title">Code oublié</h2>' +
+        '<p>Il n’existe pas de moyen de retrouver le code. Pour recommencer, il faut effacer le carnet de ce téléphone. Si tu as un fichier de sauvegarde, tu pourras le restaurer ensuite.</p>' +
+        '<button type="button" class="btn danger" data-act="wipe">Effacer et recommencer</button>' +
+        '<button type="button" class="btn ghost" data-act="gate-back">Retour</button></section>';
+    } else if (!account) {
+      h += '<form class="card" data-form="signup" id="signupform" novalidate><h2 class="section-title">Crée ton espace</h2>' +
+        '<div class="field"><label for="g-name">Ton prénom</label><input type="text" id="g-name" name="name" maxlength="40" autocomplete="given-name"></div>' +
+        '<div class="field"><label for="g-pin">Code secret (4 à 6 chiffres)</label><input type="password" id="g-pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>' +
+        '<div class="field"><label for="g-pin2">Répète le code</label><input type="password" id="g-pin2" name="pin2" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>' +
+        '<label class="check"><input type="checkbox" name="stay" checked>Rester connectée sur ce téléphone</label>' +
+        '<p class="err" id="gateerr" hidden></p><button type="submit" class="btn">Créer mon espace</button></form>';
+    } else {
+      h += '<form class="card" data-form="login" id="loginform" novalidate><h2 class="section-title">Bonjour ' + esc(account.name) + '</h2>' +
+        '<div class="field"><label for="g-pin">Ton code secret</label><input type="password" id="g-pin" name="pin" inputmode="numeric" maxlength="6" autocomplete="current-password"></div>' +
+        '<label class="check"><input type="checkbox" name="stay">Rester connectée sur ce téléphone</label>' +
+        '<p class="err" id="gateerr" hidden></p><button type="submit" class="btn">Entrer</button>' +
+        '<button type="button" class="linkbtn" data-act="forgot" style="align-self:flex-start">Code oublié ?</button></form>';
+    }
+    h += '<p class="hint">Ce code verrouille l’appli sur ce téléphone. Tes données ne sont pas envoyées sur internet.</p></div>';
+    $('#gate').innerHTML = h;
+  }
+  function gateErr(m) { var e = $('#gateerr'); if (e) { e.textContent = m; e.hidden = false; } }
+  function showApp() {
+    $('#gate').hidden = true;
+    $('#app').hidden = false;
     render();
+    window.scrollTo(0, 0);
+  }
+  function showGate() {
+    closeSheet();
+    $('#app').hidden = true;
+    $('#gate').hidden = false;
+    renderGate();
+    window.scrollTo(0, 0);
+  }
+  async function doSignup(f) {
+    var name = String(f.elements.name.value || '').trim();
+    var pin = String(f.elements.pin.value || '');
+    if (!name) return gateErr('Écris ton prénom.');
+    if (!/^\d{4,6}$/.test(pin)) return gateErr('Le code doit avoir 4 à 6 chiffres.');
+    if (pin !== f.elements.pin2.value) return gateErr('Les deux codes ne sont pas identiques.');
+    var salt = randomSalt();
+    var hash = await hashPin(pin, salt);
+    if (!lsSet(K.ACC, JSON.stringify({ name: name, salt: salt, hash: hash }))) return gateErr('Impossible d’enregistrer sur ce téléphone. Ferme la navigation privée et réessaie.');
+    account = loadAccount();
+    if (f.elements.stay.checked) lsSet(K.STAY, '1');
+    ssSet(K.SESS, '1');
+    showApp();
+  }
+  async function doLogin(f) {
+    var pin = String(f.elements.pin.value || '');
+    if (!pin) return gateErr('Écris ton code secret.');
+    var hash = await hashPin(pin, account.salt);
+    if (hash !== account.hash) { f.elements.pin.value = ''; return gateErr('Code incorrect. Réessaie.'); }
+    if (f.elements.stay.checked) lsSet(K.STAY, '1');
+    ssSet(K.SESS, '1');
+    showApp();
+  }
+  function lock() {
+    lsDel(K.STAY); ssDel(K.SESS);
+    gateMode = 'main';
+    showGate();
+  }
+  function wipe() {
+    [K.E, K.P, K.X, K.ACC, K.STAY].forEach(lsDel);
+    ssDel(K.SESS);
+    location.reload();
   }
 
   // ---------- rendering ----------
@@ -351,17 +520,21 @@ textarea { resize: vertical; min-height: 72px; }
   function periodLabel() {
     return period === 'all' ? 'depuis le début' : new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   }
+  function capFirst(s) { return s.replace(/^./, function (c) { return c.toUpperCase(); }); }
 
   function emptyCard() {
     return '<section class="card empty"><h2>Ton carnet est vide</h2>' +
-      '<p>Note ta première vente ou ton premier crédit. Chaque activité aura ses propres chiffres.</p>' +
-      '<button type="button" class="btn" data-act="open-add">Noter une vente</button></section>';
+      '<p>Commence par ce que tu as acheté ou pris en stock, une dépense, ou une vente.</p>' +
+      '<button type="button" class="btn" data-act="open-add" data-kind="sale">Noter une vente</button>' +
+      '<button type="button" class="btn ghost" data-act="open-add" data-kind="stock">Ajouter du stock</button>' +
+      '<button type="button" class="btn ghost" data-act="open-add" data-kind="expense">Noter une dépense</button></section>';
   }
 
   function renderHome() {
-    if (!entries.length) return emptyCard();
+    var hello = '<p class="hello">Bonjour ' + esc(account ? account.name : '') + ' · ' + esc(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) + '</p>';
+    if (!entries.length && !products.length && !expenses.length) return hello + emptyCard();
     var open = entries.filter(function (e) { return bal(e) > 0; });
-    var owed = open.reduce(function (s, e) { return s + bal(e); }, 0);
+    var owed = sum(open, bal);
     var people = {};
     open.forEach(function (e) { people[pkey(e.person)] = 1; });
     var nPeople = Object.keys(people).length;
@@ -369,36 +542,36 @@ textarea { resize: vertical; min-height: 72px; }
     var sub = owed > 0
       ? nPeople + (nPeople > 1 ? ' personnes te doivent de l’argent' : ' personne te doit de l’argent') + (late ? ' · ' + late + ' en retard' : '')
       : 'Personne ne te doit rien pour le moment.';
-    var h = '<section class="hero"><p class="eyebrow">À recevoir</p><p class="big money">' + esc(fmt(owed)) + '</p><p class="sub">' + esc(sub) + '</p>' +
+    var h = hello + '<section class="hero"><p class="eyebrow">À recevoir</p><p class="big money">' + esc(fmt(owed)) + '</p><p class="sub">' + esc(sub) + '</p>' +
       (owed > 0 ? '<button type="button" class="btn-light" data-act="tab" data-tab="credits">Voir qui me doit</button>' : '') + '</section>';
 
-    var totals = SALES.map(function (a) {
-      return stats(entries.filter(function (e) { return e.activity === a && inPeriod(e); }));
-    });
-    var sum = totals.reduce(function (s, t) { return s + t.sales; }, 0);
-
+    var st = SALES.map(actStats);
+    var total = sum(st, function (s) { return s.sales; });
     h += '<section class="acts"><div class="section-head"><h2 class="section-title">Rendu par activité</h2><span class="muted" style="font-size:13px">' + esc(periodLabel()) + '</span></div>';
-    if (sum > 0) {
+    if (total > 0) {
       h += '<div class="bar" aria-hidden="true">' + SALES.map(function (a, i) {
-        return totals[i].sales > 0 ? '<span style="width:' + (totals[i].sales / sum * 100).toFixed(1) + '%;background:' + ACT[a].color + '"></span>' : '';
+        return st[i].sales > 0 ? '<span style="width:' + (st[i].sales / total * 100).toFixed(1) + '%;background:' + ACT[a].color + '"></span>' : '';
       }).join('') + '</div>';
     }
     SALES.forEach(function (a, i) {
-      var t = totals[i];
+      var s = st[i];
+      var ps = productsOf(a);
       h += '<article class="card"><div class="act-head"><span class="dot" style="background:' + ACT[a].color + '"></span><h3>' + esc(ACT[a].label) + '</h3><span class="count">' +
-        t.count + (t.count > 1 ? ' ventes' : ' vente') + '</span></div>' +
-        '<dl class="kv4"><div><dt>Ventes</dt><dd class="money">' + esc(fmt(t.sales)) + '</dd></div>' +
-        '<div><dt>Encaissé</dt><dd class="money">' + esc(fmt(t.paid)) + '</dd></div>' +
-        '<div><dt>Reste dû</dt><dd class="money">' + esc(fmt(t.left)) + '</dd></div>' +
-        '<div><dt>Bénéfice</dt><dd class="money">' + (t.hasCost ? esc(fmt(t.profit)) : '<span class="muted">—</span>') + '</dd></div></dl></article>';
+        s.count + (s.count > 1 ? ' ventes' : ' vente') + '</span></div>' +
+        '<dl class="kv4"><div><dt>Ventes</dt><dd class="money">' + esc(fmt(s.sales)) + '</dd></div>' +
+        '<div><dt>Dépenses et coûts</dt><dd class="money">' + esc(fmt(s.costs)) + '</dd></div>' +
+        '<div><dt>Bénéfice</dt><dd class="money ' + (s.profit < 0 ? 'neg' : 'pos') + '">' + esc(fmt(s.profit)) + '</dd></div>' +
+        '<div><dt>Reste dû</dt><dd class="money">' + esc(fmt(s.owed)) + '</dd></div></dl>' +
+        (ps.length ? '<p class="stockline">En stock : <b>' + num(sum(ps, remain)) + '</b> · <button type="button" class="linkbtn" data-act="tab" data-tab="stock">voir le détail</button></p>' : '') +
+        '</article>';
     });
-    var loans = stats(entries.filter(function (e) { return e.activity === 'pret' && inPeriod(e); }));
-    if (loans.count) {
-      h += '<article class="card"><div class="act-head"><span class="dot" style="background:' + ACT.pret.color + '"></span><h3>' + esc(ACT.pret.label) + '</h3><span class="count">' + loans.count + '</span></div>' +
-        '<dl class="kv4"><div><dt>Prêté</dt><dd class="money">' + esc(fmt(loans.sales)) + '</dd></div>' +
-        '<div><dt>Remboursé</dt><dd class="money">' + esc(fmt(loans.paid)) + '</dd></div></dl></article>';
+    var loans = entries.filter(function (e) { return e.activity === 'pret' && inPeriod(e); });
+    if (loans.length) {
+      h += '<article class="card"><div class="act-head"><span class="dot" style="background:' + ACT.pret.color + '"></span><h3>' + esc(ACT.pret.label) + '</h3><span class="count">' + loans.length + '</span></div>' +
+        '<dl class="kv4"><div><dt>Prêté</dt><dd class="money">' + esc(fmt(sum(loans, function (e) { return e.amount; }))) + '</dd></div>' +
+        '<div><dt>Remboursé</dt><dd class="money">' + esc(fmt(sum(loans, function (e) { return Math.min(paid(e), e.amount); }))) + '</dd></div></dl></article>';
     }
-    h += '<p class="hint">Le bénéfice se calcule sur les ventes où tu as noté ton coût d’achat ou de fabrication.</p></section>';
+    h += '<p class="hint">Bénéfice = ventes − coût des articles vendus − dépenses.</p></section>';
     return h;
   }
 
@@ -419,10 +592,55 @@ textarea { resize: vertical; min-height: 72px; }
       return '<span class="chip"><button type="button" data-act="filter" data-f="' + c[0] + '" aria-pressed="' + (filterAct === c[0]) + '">' + esc(c[1]) + '</button></span>';
     }).join('') + '</div>';
     var list = entries.filter(function (e) { return inPeriod(e) && (filterAct === 'all' || e.activity === filterAct); }).sort(sortByDateDesc);
-    var total = list.reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
-    h += '<div class="section-head"><h2 class="section-title">' + esc(periodLabel().replace(/^./, function (c) { return c.toUpperCase(); })) + '</h2><span class="muted money" style="font-size:13px">' + list.length + ' ligne' + (list.length > 1 ? 's' : '') + ' · ' + esc(fmt(total)) + '</span></div>';
+    h += '<div class="section-head"><h2 class="section-title">' + esc(capFirst(periodLabel())) + '</h2><span class="muted money" style="font-size:13px">' + list.length + ' ligne' + (list.length > 1 ? 's' : '') + ' · ' + esc(fmt(sum(list, function (e) { return e.amount; }))) + '</span></div>';
     if (!list.length) return h + '<section class="card empty"><p>Rien à afficher pour cette période et cette activité.</p></section>';
     return h + '<div class="list">' + list.map(rowHtml).join('') + '</div>';
+  }
+
+  function productRow(p) {
+    var r = remain(p), a = ACT[p.activity];
+    var today = soldToday(p);
+    var sub = (p.supplier ? 'pris chez ' + esc(p.supplier) + ' · ' : '') + 'vendu aujourd’hui : ' + today + ' · entré : ' + lotsIn(p);
+    return '<button type="button" class="row" data-act="open-product" data-id="' + esc(p.id) + '">' +
+      '<span class="dot" style="background:' + a.color + '"></span>' +
+      '<span class="r-main"><span class="r-title">' + esc(p.name) + '</span><span class="r-sub">' + sub + '</span></span>' +
+      '<span class="r-side"><span class="qty">' + num(r) + '</span>' + (r <= 0 ? '<span class="badge bad">Fini</span>' : '<span class="tiny muted">en stock</span>') + '</span></button>';
+  }
+
+  function renderStock() {
+    if (!products.length) {
+      return '<section class="card empty"><h2>Aucun produit en stock</h2>' +
+        '<p>Ajoute ce que tu as acheté (habits) ou pris chez quelqu’un (savons). Chaque vente fera baisser le stock toute seule.</p>' +
+        '<button type="button" class="btn" data-act="open-add" data-kind="stock">Ajouter un produit</button></section>';
+    }
+    var h = '';
+    ['habits', 'savons'].forEach(function (a) {
+      var list = productsOf(a);
+      if (!list.length) return;
+      h += '<div class="section-head"><h2 class="section-title">' + esc(ACT[a].label) + '</h2><span class="muted" style="font-size:13px">' + num(sum(list, remain)) + ' en stock</span></div>' +
+        '<div class="list">' + list.map(productRow).join('') + '</div>';
+    });
+    return h;
+  }
+
+  function renderExpenses() {
+    var chips = [['all', 'Tout'], ['gateaux', 'Gâteaux'], ['habits', 'Habits'], ['savons', 'Savons']];
+    var h = '<div class="chips" role="group" aria-label="Filtrer les dépenses">' + chips.map(function (c) {
+      return '<span class="chip"><button type="button" data-act="xfilter" data-f="' + c[0] + '" aria-pressed="' + (filterX === c[0]) + '">' + esc(c[1]) + '</button></span>';
+    }).join('') + '</div>';
+    if (!expenses.length) {
+      return h + '<section class="card empty"><h2>Aucune dépense notée</h2><p>Note ici la farine, le sucre vanillé, les sachets… Elles seront retirées de tes ventes pour calculer ton bénéfice.</p>' +
+        '<button type="button" class="btn" data-act="open-add" data-kind="expense">Noter une dépense</button></section>';
+    }
+    var list = expenses.filter(function (x) { return inPeriod(x) && (filterX === 'all' || x.activity === filterX); }).sort(sortByDateDesc);
+    h += '<div class="section-head"><h2 class="section-title">' + esc(capFirst(periodLabel())) + '</h2><span class="muted money" style="font-size:13px">' + list.length + ' dépense' + (list.length > 1 ? 's' : '') + ' · ' + esc(fmt(sum(list, function (x) { return x.amount; }))) + '</span></div>';
+    if (!list.length) return h + '<section class="card empty"><p>Aucune dépense pour cette période.</p></section>';
+    return h + '<div class="list">' + list.map(function (x) {
+      var a = ACT[x.activity] || ACT.gateaux;
+      return '<button type="button" class="row" data-act="open-expense" data-id="' + esc(x.id) + '"><span class="dot" style="background:' + a.color + '"></span>' +
+        '<span class="r-main"><span class="r-title">' + esc(x.label) + '</span><span class="r-sub">' + esc(a.label) + ' · ' + esc(dateFr(x.date)) + '</span></span>' +
+        '<span class="r-side"><span class="money">' + esc(fmt(x.amount)) + '</span></span></button>';
+    }).join('') + '</div>';
   }
 
   function groupPeople() {
@@ -442,19 +660,18 @@ textarea { resize: vertical; min-height: 72px; }
       return !g.list.some(function (e) { return bal(e) > 0; }) && g.list.some(function (e) { return e.onCredit; });
     });
     if (!open.length && !done.length) {
-      return '<section class="card empty"><h2>Aucun crédit en cours</h2><p>Quand quelqu’un achète à crédit ou emprunte, choisis « À crédit » en ajoutant la ligne. Tu verras ici ce qu’il reste à payer.</p>' +
-        '<button type="button" class="btn" data-act="open-add">Noter un crédit</button></section>';
+      return '<section class="card empty"><h2>Aucun crédit en cours</h2><p>Quand quelqu’un achète à crédit ou emprunte, choisis « À crédit » en ajoutant la vente. Tu verras ici ce qu’il reste à payer.</p>' +
+        '<button type="button" class="btn" data-act="open-add" data-kind="sale">Noter un crédit</button></section>';
     }
     var h = '';
     if (open.length) {
       open.forEach(function (g) {
-        g.owed = g.list.reduce(function (s, e) { return s + bal(e); }, 0);
+        g.owed = sum(g.list, bal);
         g.late = g.list.some(isLate);
         g.oldest = g.list.filter(function (e) { return bal(e) > 0; }).map(function (e) { return e.date || ''; }).sort()[0];
       });
       open.sort(function (a, b) { return (b.late - a.late) || (b.owed - a.owed); });
-      var all = open.reduce(function (s, g) { return s + g.owed; }, 0);
-      h += '<div class="section-head"><h2 class="section-title">Ils me doivent</h2><span class="money muted" style="font-size:13px">' + esc(fmt(all)) + '</span></div><div class="list">';
+      h += '<div class="section-head"><h2 class="section-title">Ils me doivent</h2><span class="money muted" style="font-size:13px">' + esc(fmt(sum(open, function (g) { return g.owed; }))) + '</span></div><div class="list">';
       open.forEach(function (g) {
         var n = g.list.filter(function (e) { return bal(e) > 0; }).length;
         h += '<button type="button" class="row" data-act="open-person" data-key="' + esc(g.key) + '">' +
@@ -465,9 +682,8 @@ textarea { resize: vertical; min-height: 72px; }
     }
     if (done.length) {
       h += '<details class="closed"><summary>Crédits soldés (' + done.length + ')</summary><div class="list">' + done.map(function (g) {
-        var total = g.list.reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0);
         return '<button type="button" class="row" data-act="open-person" data-key="' + esc(g.key) + '"><span class="r-main"><span class="r-title">' + esc(g.name) + '</span></span>' +
-          '<span class="r-side"><span class="money">' + esc(fmt(total)) + '</span><span class="badge ok">Tout remboursé</span></span></button>';
+          '<span class="r-side"><span class="money">' + esc(fmt(sum(g.list, function (e) { return e.amount; }))) + '</span><span class="badge ok">Tout remboursé</span></span></button>';
       }).join('') + '</div></details>';
     }
     return h;
@@ -485,10 +701,11 @@ textarea { resize: vertical; min-height: 72px; }
     document.querySelectorAll('.tabs [data-tab]').forEach(function (b) {
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    $('#period').hidden = tab === 'credits';
+    $('#period').hidden = tab === 'credits' || tab === 'stock';
     var html;
-    if (!loaded) html = '<section class="card empty"><p>Chargement de ton carnet…</p></section>';
-    else if (tab === 'sales') html = renderSales();
+    if (tab === 'sales') html = renderSales();
+    else if (tab === 'stock') html = renderStock();
+    else if (tab === 'expenses') html = renderExpenses();
     else if (tab === 'credits') html = renderCredits();
     else html = renderHome();
     $('#view').innerHTML = html;
@@ -497,14 +714,20 @@ textarea { resize: vertical; min-height: 72px; }
   }
 
   // ---------- sheets ----------
+  function head(title) {
+    return '<div class="panel-head"><h2 id="sheet-title">' + esc(title) + '</h2><button type="button" class="x" data-act="close" aria-label="Fermer">✕</button></div>';
+  }
+
   function entryBlock(e) {
     var a = ACT[e.activity] || ACT.habits;
     var b = bal(e);
+    var prod = e.productId ? products.find(function (p) { return p.id === e.productId; }) : null;
     var h = '<div class="eb"><div class="eb-head"><div><strong>' + esc(e.item || a.one) + (Number(e.qty) > 1 ? ' × ' + esc(e.qty) : '') + '</strong>' +
       '<div class="r-sub">' + esc(a.label) + ' · ' + esc(dateFr(e.date)) + (e.person ? ' · ' + esc(e.person) : '') + '</div></div>' + badgeFor(e) + '</div>' +
       '<dl class="kv3"><div><dt>Montant</dt><dd class="money">' + esc(fmt(e.amount)) + '</dd></div>' +
       '<div><dt>Déjà payé</dt><dd class="money">' + esc(fmt(paid(e))) + '</dd></div>' +
       '<div><dt>Reste</dt><dd class="money">' + esc(fmt(b)) + '</dd></div></dl>';
+    if (prod) h += '<p class="hint">Pris sur le stock : ' + esc(prod.name) + '</p>';
     if (e.due && b > 0) h += '<p class="hint">À régler avant le ' + esc(dateFr(e.due)) + '</p>';
     if (e.note) h += '<p class="hint">' + esc(e.note) + '</p>';
     if ((e.payments || []).length) {
@@ -523,9 +746,50 @@ textarea { resize: vertical; min-height: 72px; }
 
   function reminderText(name, list) {
     var open = list.filter(function (e) { return bal(e) > 0; });
-    var total = open.reduce(function (s, e) { return s + bal(e); }, 0);
     var items = open.slice(0, 3).map(function (e) { return e.item || (ACT[e.activity] || ACT.habits).one; }).join(', ');
-    return 'Bonjour ' + (name === 'Sans nom' ? '' : name) + ', petit rappel : il te reste ' + fmt(total) + ' à régler' + (items ? ' (' + items + ')' : '') + '. Merci beaucoup !';
+    return 'Bonjour ' + (name === 'Sans nom' ? '' : name) + ', petit rappel : il te reste ' + fmt(sum(open, bal)) + ' à régler' + (items ? ' (' + items + ')' : '') + '. Merci beaucoup !';
+  }
+
+  function dailyRows(p) {
+    var map = {};
+    (p.lots || []).forEach(function (l) { var d = l.date || ''; (map[d] = map[d] || { inn: 0, sold: 0 }).inn += Number(l.qty) || 0; });
+    entries.filter(function (e) { return e.productId === p.id; }).forEach(function (e) {
+      var d = e.date || ''; (map[d] = map[d] || { inn: 0, sold: 0 }).sold += Number(e.qty) || 1;
+    });
+    var run = 0;
+    return Object.keys(map).sort().map(function (d) {
+      run += map[d].inn - map[d].sold;
+      return { date: d, inn: map[d].inn, sold: map[d].sold, left: run };
+    }).reverse();
+  }
+
+  function productSheet(p) {
+    var a = ACT[p.activity];
+    var inn = lotsIn(p), sold = soldQty(p);
+    var mine = entries.filter(function (e) { return e.productId === p.id; });
+    var profit = sum(mine, function (e) { return e.amount; }) - sum(mine, function (e) { return e.cost; });
+    var last = (p.lots || []).length ? p.lots[p.lots.length - 1].unitCost : 0;
+    var h = head(p.name) + '<p class="muted">' + esc(a.label) + (p.supplier ? ' · pris chez ' + esc(p.supplier) : '') + '</p>' +
+      '<div class="card"><dl class="kv3"><div><dt>Entré</dt><dd>' + num(inn) + '</dd></div><div><dt>Vendu</dt><dd>' + num(sold) + '</dd></div><div><dt>Reste</dt><dd>' + num(inn - sold) + '</dd></div></dl>' +
+      '<dl class="kv3" style="margin-top:12px"><div><dt>Coût moyen</dt><dd class="money">' + esc(fmt(avgCost(p))) + '</dd></div><div><dt>Prix de vente</dt><dd class="money">' + esc(fmt(p.unitPrice)) + '</dd></div><div><dt>Bénéfice</dt><dd class="money ' + (profit < 0 ? 'neg' : 'pos') + '">' + esc(fmt(profit)) + '</dd></div></dl></div>' +
+      '<button type="button" class="btn" data-act="sale-from" data-id="' + esc(p.id) + '">Noter une vente</button>';
+    var rows = dailyRows(p);
+    if (rows.length) {
+      h += '<div class="card"><h3 class="section-title" style="margin-bottom:8px">Jour par jour</h3><div class="tblwrap"><table><thead><tr><th>Jour</th><th>Entré</th><th>Vendu</th><th>Reste</th></tr></thead><tbody>' +
+        rows.slice(0, 30).map(function (r) {
+          return '<tr><td>' + esc(dateFr(r.date)) + '</td><td>' + (r.inn || '–') + '</td><td>' + (r.sold || '–') + '</td><td><b>' + r.left + '</b></td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+    h += '<form class="card" data-form="restock" data-id="' + esc(p.id) + '"><h3 class="section-title">Ajouter du stock</h3>' +
+      '<div class="two"><div class="field"><label for="rs-qty">Quantité</label><input type="number" id="rs-qty" name="qty" inputmode="numeric" min="1" step="1"></div>' +
+      '<div class="field"><label for="rs-cost">Prix d’achat par pièce</label><input type="number" id="rs-cost" name="cost" inputmode="numeric" min="0" step="1" value="' + esc(last) + '"></div></div>' +
+      '<div class="field"><label for="rs-date">Date</label><input type="date" id="rs-date" name="date" value="' + todayStr() + '"></div>' +
+      '<p class="err" data-err="rs" hidden></p><button type="submit" class="btn small" style="align-self:flex-start">Ajouter au stock</button></form>' +
+      '<form class="card" data-form="price" data-id="' + esc(p.id) + '"><h3 class="section-title">Prix de vente par pièce</h3>' +
+      '<div class="field"><label for="pr-price">Nouveau prix (FCFA)</label><input type="number" id="pr-price" name="price" inputmode="numeric" min="1" step="1" value="' + esc(p.unitPrice) + '"></div>' +
+      '<p class="err" data-err="pr" hidden></p><button type="submit" class="btn small ghost" style="align-self:flex-start">Changer le prix</button></form>' +
+      '<button type="button" class="btn small danger" data-act="del-product" data-id="' + esc(p.id) + '" style="align-self:flex-start">Supprimer ce produit</button>';
+    return h;
   }
 
   function sheetHtml() {
@@ -539,7 +803,7 @@ textarea { resize: vertical; min-height: 72px; }
       var list = entries.filter(function (x) { return pkey(x.person) === sheet.key; }).sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
       if (!list.length) return null;
       var name = String(list[0].person || '').trim() || 'Sans nom';
-      var owed = list.reduce(function (s, x) { return s + bal(x); }, 0);
+      var owed = sum(list, bal);
       var h = head(name) + '<p class="' + (owed > 0 ? '' : 'muted') + '" style="font-weight:700;font-size:18px">' + (owed > 0 ? 'Doit encore ' + esc(fmt(owed)) : 'A tout remboursé') + '</p>';
       if (owed > 0) {
         h += '<div class="card msgbox"><label class="legend" for="remind">Message de rappel</label><textarea id="remind">' + esc(reminderText(name, list)) + '</textarea>' +
@@ -547,30 +811,74 @@ textarea { resize: vertical; min-height: 72px; }
       }
       return h + list.map(entryBlock).join('');
     }
-    return addHtml();
-  }
-  function head(title) {
-    return '<div class="panel-head"><h2 id="sheet-title">' + esc(title) + '</h2><button type="button" class="x" data-act="close" aria-label="Fermer">✕</button></div>';
+    if (sheet.type === 'product') {
+      var p = products.find(function (x) { return x.id === sheet.id; });
+      return p ? productSheet(p) : null;
+    }
+    if (sheet.type === 'expense') {
+      var x = expenses.find(function (y) { return y.id === sheet.id; });
+      if (!x) return null;
+      var a = ACT[x.activity] || ACT.gateaux;
+      return head(x.label) + '<div class="eb"><dl class="kv3"><div><dt>Montant</dt><dd class="money">' + esc(fmt(x.amount)) + '</dd></div><div><dt>Activité</dt><dd>' + esc(a.label) + '</dd></div><div><dt>Date</dt><dd>' + esc(dateFr(x.date)) + '</dd></div></dl>' +
+        (x.note ? '<p class="hint">' + esc(x.note) + '</p>' : '') +
+        '<button type="button" class="btn small danger" data-act="del-expense" data-id="' + esc(x.id) + '" style="align-self:flex-start">Supprimer cette dépense</button></div>';
+    }
+    return addHtml(sheet.kind, sheet.preset || {});
   }
 
-  function addHtml() {
+  function kindTabs(kind) {
+    return '<div class="chips" role="group" aria-label="Type de ligne">' + [['sale', 'Vente'], ['expense', 'Dépense'], ['stock', 'Stock']].map(function (c) {
+      return '<span class="chip"><button type="button" data-act="add-kind" data-kind="' + c[0] + '" aria-pressed="' + (kind === c[0]) + '">' + c[1] + '</button></span>';
+    }).join('') + '</div>';
+  }
+  function actRadios(list, selected) {
+    return '<div class="chips">' + list.map(function (a) {
+      return '<label class="chip"><input type="radio" name="act" value="' + a + '"' + (a === selected ? ' checked' : '') + '><span>' + esc(ACT[a].label) + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function peopleList() {
     var names = {};
     entries.forEach(function (e) { var n = String(e.person || '').trim(); if (n) names[n] = 1; });
-    var opts = Object.keys(names).map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
-    return head('Nouvelle ligne') +
-      '<form data-form="add" id="addform" novalidate>' +
-      '<div class="field"><span class="legend">Activité</span><div class="chips">' + ['habits', 'savons', 'gateaux', 'pret'].map(function (a, i) {
-        return '<label class="chip"><input type="radio" name="act" value="' + a + '"' + (i === 0 ? ' checked' : '') + '><span>' + esc(ACT[a].label) + '</span></label>';
-      }).join('') + '</div></div>' +
+    return Object.keys(names).map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+  }
+
+  function addHtml(kind, preset) {
+    var h = head(kind === 'expense' ? 'Nouvelle dépense' : kind === 'stock' ? 'Nouveau produit en stock' : 'Nouvelle vente') + kindTabs(kind);
+    if (kind === 'expense') {
+      var sugg = ['Farine', 'Sucre', 'Sucre vanillé', 'Sachets', 'Œufs', 'Beurre', 'Levure', 'Huile', 'Gaz', 'Transport'].map(function (s) { return '<option value="' + esc(s) + '"></option>'; }).join('');
+      return h + '<form data-form="expense" id="expform" novalidate>' +
+        '<div class="field"><span class="legend">Pour quelle activité ?</span>' + actRadios(['gateaux', 'habits', 'savons'], preset.activity || 'gateaux') + '</div>' +
+        '<div class="field"><label for="x-label">Ce que tu as acheté</label><input type="text" id="x-label" name="label" list="x-sugg" maxlength="80" autocomplete="off" placeholder="Farine, sucre vanillé, sachets…"><datalist id="x-sugg">' + sugg + '</datalist></div>' +
+        '<div class="two"><div class="field"><label for="x-amount">Montant (FCFA)</label><input type="number" id="x-amount" name="amount" inputmode="numeric" min="1" step="1" placeholder="0"></div>' +
+        '<div class="field"><label for="x-date">Date</label><input type="date" id="x-date" name="date" value="' + todayStr() + '"></div></div>' +
+        '<div class="field"><label for="x-note">Note (facultatif)</label><textarea id="x-note" name="note" maxlength="300"></textarea></div>' +
+        '<p class="err" id="experr" hidden></p><button type="submit" class="btn">Enregistrer la dépense</button></form>';
+    }
+    if (kind === 'stock') {
+      return h + '<form data-form="stock" id="stockform" novalidate>' +
+        '<div class="field"><span class="legend">Activité</span>' + actRadios(['habits', 'savons'], preset.activity || 'habits') + '</div>' +
+        '<div class="field"><label for="s-name">Nom du produit</label><input type="text" id="s-name" name="name" maxlength="80" autocomplete="off" placeholder="Robe wax, savon au karité…"></div>' +
+        '<div class="field"><label for="s-supplier" id="l-supplier">Acheté chez (facultatif)</label><input type="text" id="s-supplier" name="supplier" maxlength="60" autocomplete="off" placeholder="Nom de la personne ou du marché"></div>' +
+        '<div class="two"><div class="field"><label for="s-qty">Quantité reçue</label><input type="number" id="s-qty" name="qty" inputmode="numeric" min="1" step="1" placeholder="0"></div>' +
+        '<div class="field"><label for="s-cost" id="l-cost">Prix d’achat par pièce</label><input type="number" id="s-cost" name="cost" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>' +
+        '<div class="two"><div class="field"><label for="s-price">Prix de vente par pièce</label><input type="number" id="s-price" name="price" inputmode="numeric" min="1" step="1" placeholder="0"></div>' +
+        '<div class="field"><label for="s-date">Date</label><input type="date" id="s-date" name="date" value="' + todayStr() + '"></div></div>' +
+        '<p class="err" id="stockerr" hidden></p><button type="submit" class="btn">Ajouter au stock</button></form>';
+    }
+    var act = preset.activity || 'habits';
+    return h + '<form data-form="add" id="addform" novalidate>' +
+      '<div class="field"><span class="legend">Activité</span>' + actRadios(['habits', 'savons', 'gateaux', 'pret'], act) + '</div>' +
       '<div class="field" id="kindbox"><span class="legend">Paiement</span><div class="chips">' +
       '<label class="chip"><input type="radio" name="kind" value="paid" checked><span>Payé tout de suite</span></label>' +
       '<label class="chip"><input type="radio" name="kind" value="credit"><span>À crédit</span></label></div></div>' +
-      '<div class="field"><label for="f-person" id="l-person">Client (facultatif)</label><input type="text" id="f-person" name="person" list="people" autocomplete="off" maxlength="60" placeholder="Nom de la personne"><datalist id="people">' + opts + '</datalist></div>' +
-      '<div class="field"><label for="f-item">Article</label><input type="text" id="f-item" name="item" maxlength="80" placeholder="' + esc(ACT.habits.ph) + '"></div>' +
+      '<div class="field" id="prodbox" hidden><label for="f-prod">Produit en stock</label><select id="f-prod" name="prod"></select><p class="hint" id="prodhint"></p></div>' +
+      '<div class="field"><label for="f-person" id="l-person">Client (facultatif)</label><input type="text" id="f-person" name="person" list="people" autocomplete="off" maxlength="60" placeholder="Nom de la personne"><datalist id="people">' + peopleList() + '</datalist></div>' +
+      '<div class="field"><label for="f-item">Article</label><input type="text" id="f-item" name="item" maxlength="80" placeholder="' + esc(ACT[act].ph) + '"></div>' +
       '<div class="two"><div class="field"><label for="f-qty">Quantité</label><input type="number" id="f-qty" name="qty" inputmode="numeric" min="1" step="1" value="1"></div>' +
       '<div class="field"><label for="f-amount" id="l-amount">Montant total (FCFA)</label><input type="number" id="f-amount" name="amount" inputmode="numeric" min="1" step="1" placeholder="0"></div></div>' +
-      '<div class="two" id="costbox"><div class="field"><label for="f-cost">Ton coût (facultatif)</label><input type="number" id="f-cost" name="cost" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
-      '<div class="field"><label for="f-date">Date</label><input type="date" id="f-date" name="date" value="' + todayStr() + '"></div></div>' +
+      '<div class="field" id="costbox"><label for="f-cost">Ton coût d’achat total (facultatif)</label><input type="number" id="f-cost" name="cost" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
+      '<p class="hint" id="gatehint" hidden>Farine, sucre, sachets… se notent dans l’onglet Dépenses.</p>' +
+      '<div class="field"><label for="f-date">Date</label><input type="date" id="f-date" name="date" value="' + todayStr() + '"></div>' +
       '<div class="two" id="creditbox" hidden><div class="field"><label for="f-deposit">Déjà versé (acompte)</label><input type="number" id="f-deposit" name="deposit" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
       '<div class="field"><label for="f-due">À payer avant le</label><input type="date" id="f-due" name="due"></div></div>' +
       '<div class="field"><label for="f-note">Note (facultatif)</label><textarea id="f-note" name="note" maxlength="300"></textarea></div>' +
@@ -578,16 +886,34 @@ textarea { resize: vertical; min-height: 72px; }
       '<button type="submit" class="btn" id="addsubmit">Enregistrer</button></form>';
   }
 
-  function syncAdd() {
+  function syncSale() {
     var f = $('#addform'); if (!f) return;
     var act = f.elements.act.value;
     var kind = act === 'pret' ? 'credit' : f.elements.kind.value;
     $('#kindbox').hidden = act === 'pret';
     $('#creditbox').hidden = kind !== 'credit';
-    $('#costbox').querySelector('.field').hidden = act === 'pret';
+    var sel = f.elements.prod, cur = sel.value;
+    var list = (act === 'habits' || act === 'savons') ? productsOf(act) : [];
+    sel.innerHTML = '<option value="">Hors stock</option>' + list.map(function (p) {
+      return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (reste ' + remain(p) + ')</option>';
+    }).join('');
+    if (list.some(function (p) { return p.id === cur; })) sel.value = cur;
+    $('#prodbox').hidden = !list.length;
+    var p = products.find(function (x) { return x.id === sel.value; });
+    $('#prodhint').textContent = p ? 'Il reste ' + remain(p) + ' en stock.' : '';
+    $('#costbox').hidden = !(act === 'habits' || act === 'savons') || !!p;
+    $('#gatehint').hidden = act !== 'gateaux';
     $('#l-person').textContent = kind === 'credit' ? 'Client (obligatoire)' : 'Client (facultatif)';
     $('#l-amount').textContent = act === 'pret' ? 'Somme prêtée (FCFA)' : 'Montant total (FCFA)';
-    $('#f-item').placeholder = ACT[act].ph;
+    $('#f-item').placeholder = p ? p.name : ACT[act].ph;
+    if (p && f.dataset.amountTouched !== '1') f.elements.amount.value = (Number(p.unitPrice) || 0) * (Number(f.elements.qty.value) || 1);
+  }
+  function syncStock() {
+    var f = $('#stockform'); if (!f) return;
+    var savon = f.elements.act.value === 'savons';
+    $('#l-supplier').textContent = savon ? 'Pris chez (facultatif)' : 'Acheté chez (facultatif)';
+    $('#l-cost').textContent = savon ? 'Prix à payer par savon' : 'Prix d’achat par pièce';
+    $('#s-name').placeholder = savon ? 'Savon au karité, au moringa…' : 'Robe wax, pagne, chemise…';
   }
 
   function openSheet(s) {
@@ -599,7 +925,12 @@ textarea { resize: vertical; min-height: 72px; }
     if (html === null) { closeSheet(); return; }
     $('#panel').innerHTML = html;
     $('#panel').scrollTop = 0;
-    if (s.type === 'add') syncAdd();
+    if (s.type === 'add') {
+      if (s.kind === 'sale') {
+        syncSale();
+        if (s.preset && s.preset.productId) { $('#addform').elements.prod.value = s.preset.productId; syncSale(); }
+      } else if (s.kind === 'stock') syncStock();
+    }
     var t = $('#sheet-title'); if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
   }
   function closeSheet() {
@@ -624,51 +955,83 @@ textarea { resize: vertical; min-height: 72px; }
     var t = $('#toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500);
   }
-  function fail() { toast('L’enregistrement a échoué. Vérifie ta connexion et réessaie.'); }
+  function arm(t, fn) {
+    if (t.dataset.armed) { fn(); return; }
+    var orig = t.textContent;
+    t.dataset.armed = '1'; t.textContent = 'Appuie encore pour confirmer';
+    setTimeout(function () { if (t.isConnected) { delete t.dataset.armed; t.textContent = orig; } }, 4000);
+  }
+  function showErr(el, m) { if (el) { el.textContent = m; el.hidden = false; } }
 
   // ---------- actions ----------
   function addPayment(id, amount, errEl) {
     var e = entries.find(function (x) { return x.id === id; });
     if (!e) return;
     var b = bal(e);
-    function showErr(m) { if (errEl) { errEl.textContent = m; errEl.hidden = false; } }
-    if (!(amount > 0)) return showErr('Écris le montant reçu.');
-    if (amount > b) return showErr('Le montant dépasse ce qu’il reste à payer (' + fmt(b) + ').');
+    if (!(amount > 0)) return showErr(errEl, 'Écris le montant reçu.');
+    if (amount > b) return showErr(errEl, 'Le montant dépasse ce qu’il reste à payer (' + fmt(b) + ').');
     if (errEl) errEl.hidden = true;
-    var payments = (e.payments || []).concat([{ amount: amount, date: todayStr() }]);
-    run(function () { return store.update(id, { payments: payments }); }).then(function () {
-      toast(amount >= b ? 'Tout est payé.' : 'Paiement enregistré.');
-    }, fail);
+    S.e.update(id, { payments: (e.payments || []).concat([{ amount: amount, date: todayStr() }]) });
+    toast(amount >= b ? 'Tout est payé.' : 'Paiement enregistré.');
   }
 
-  function submitAdd(f) {
-    var fd = new FormData(f);
-    var err = $('#adderr');
-    function bad(m) { err.textContent = m; err.hidden = false; }
+  function submitSale(f) {
+    var fd = new FormData(f), err = $('#adderr');
+    function bad(m) { showErr(err, m); }
     var act = String(fd.get('act'));
     var kind = act === 'pret' ? 'credit' : String(fd.get('kind'));
     var person = String(fd.get('person') || '').trim();
     var amount = Number(fd.get('amount'));
     var qty = Number(fd.get('qty')) || 1;
     var date = String(fd.get('date') || '') || todayStr();
+    var prod = (act === 'habits' || act === 'savons') ? products.find(function (p) { return p.id === String(fd.get('prod') || ''); }) : null;
     if (!(amount > 0)) return bad('Écris le montant.');
     if (kind === 'credit' && !person) return bad('Écris le nom de la personne pour suivre son crédit.');
+    if (prod && qty > remain(prod)) return bad('Il ne reste que ' + remain(prod) + ' en stock pour « ' + prod.name + ' ».');
     var deposit = kind === 'credit' ? Number(fd.get('deposit')) || 0 : 0;
     if (deposit > amount) return bad('L’acompte dépasse le montant total.');
     var costRaw = String(fd.get('cost') || '');
+    var cost = null;
+    if (prod) cost = Math.round(avgCost(prod) * qty);
+    else if ((act === 'habits' || act === 'savons') && costRaw !== '') cost = Number(costRaw);
     var payments = [];
     if (kind === 'paid') payments = [{ amount: amount, date: date }];
     else if (deposit > 0) payments = [{ amount: deposit, date: date }];
     var obj = {
-      activity: act, item: String(fd.get('item') || '').trim() || ACT[act].one, qty: qty, person: person,
-      amount: amount, cost: act === 'pret' || costRaw === '' ? null : Number(costRaw),
-      date: date, due: kind === 'credit' ? String(fd.get('due') || '') : '', note: String(fd.get('note') || '').trim(),
-      onCredit: kind === 'credit', payments: payments, created: Date.now()
+      activity: act, item: String(fd.get('item') || '').trim() || (prod ? prod.name : ACT[act].one), qty: qty, person: person,
+      amount: amount, cost: cost, date: date, due: kind === 'credit' ? String(fd.get('due') || '') : '',
+      note: String(fd.get('note') || '').trim(), onCredit: kind === 'credit', payments: payments, created: Date.now()
     };
-    $('#addsubmit').disabled = true;
-    run(function () { return store.add(obj); }).then(function () {
-      closeSheet(); toast('Ligne enregistrée.');
-    }, function () { $('#addsubmit').disabled = false; fail(); });
+    if (prod) obj.productId = prod.id;
+    S.e.add(obj);
+    closeSheet();
+    toast(prod ? 'Vente enregistrée. Il reste ' + remain(prod) + ' en stock.' : 'Ligne enregistrée.');
+  }
+
+  function submitExpense(f) {
+    var fd = new FormData(f), err = $('#experr');
+    var label = String(fd.get('label') || '').trim(), amount = Number(fd.get('amount'));
+    if (!label) return showErr(err, 'Écris ce que tu as acheté.');
+    if (!(amount > 0)) return showErr(err, 'Écris le montant.');
+    S.x.add({ activity: String(fd.get('act')), label: label, amount: amount, date: String(fd.get('date') || '') || todayStr(), note: String(fd.get('note') || '').trim(), created: Date.now() });
+    closeSheet();
+    toast('Dépense enregistrée.');
+  }
+
+  function submitStock(f) {
+    var fd = new FormData(f), err = $('#stockerr');
+    var name = String(fd.get('name') || '').trim(), qty = Number(fd.get('qty')), cost = Number(fd.get('cost')) || 0, price = Number(fd.get('price'));
+    if (!name) return showErr(err, 'Écris le nom du produit.');
+    if (!(qty > 0)) return showErr(err, 'Écris la quantité reçue.');
+    if (!(price > 0)) return showErr(err, 'Écris ton prix de vente par pièce.');
+    S.p.add({
+      activity: String(fd.get('act')), name: name, supplier: String(fd.get('supplier') || '').trim(), unitPrice: price,
+      lots: [{ date: String(fd.get('date') || '') || todayStr(), qty: qty, unitCost: cost }], created: Date.now()
+    });
+    closeSheet();
+    tab = 'stock';
+    render();
+    toast('Produit ajouté au stock.');
   }
 
   function csvEscape(v) { v = String(v == null ? '' : v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
@@ -685,12 +1048,23 @@ textarea { resize: vertical; min-height: 72px; }
     entries.slice().sort(sortByDateDesc).forEach(function (e) {
       rows.push([e.date, (ACT[e.activity] || {}).label, e.person, e.item, e.qty, e.amount, e.cost, paid(e), bal(e), e.due, e.note]);
     });
-    var csv = '\ufeff' + rows.map(function (r) { return r.map(csvEscape).join(';'); }).join('\r\n');
+    var csv = '﻿' + rows.map(function (r) { return r.map(csvEscape).join(';'); }).join('\r\n');
     saveFile('amina-rasma.csv', csv, 'text/csv;charset=utf-8');
   }
   function backup() {
-    saveFile('amina-rasma-sauvegarde-' + todayStr() + '.json', JSON.stringify({ app: 'amina-rasma', version: 1, entries: entries }), 'application/json');
+    saveFile('amina-rasma-sauvegarde-' + todayStr() + '.json', JSON.stringify({ app: 'amina-rasma', version: 2, entries: entries, products: products, expenses: expenses }), 'application/json');
     toast('Sauvegarde créée.');
+  }
+  function restoreFrom(d) {
+    var n = 0;
+    [['entries', S.e, entries], ['products', S.p, products], ['expenses', S.x, expenses]].forEach(function (c) {
+      var have = {};
+      c[2].forEach(function (x) { have[x.id] = 1; });
+      (Array.isArray(d[c[0]]) ? d[c[0]] : []).forEach(function (x) {
+        if (x && x.id && !have[x.id]) { c[1].add(x); have[x.id] = 1; n++; }
+      });
+    });
+    return n;
   }
 
   document.addEventListener('click', function (ev) {
@@ -700,41 +1074,81 @@ textarea { resize: vertical; min-height: 72px; }
     if (act === 'tab') { tab = t.dataset.tab; render(); window.scrollTo(0, 0); }
     else if (act === 'period') { period = t.dataset.period; render(); }
     else if (act === 'filter') { filterAct = t.dataset.f; render(); }
-    else if (act === 'open-add') openSheet({ type: 'add' });
+    else if (act === 'xfilter') { filterX = t.dataset.f; render(); }
+    else if (act === 'open-add') {
+      var kind = t.dataset.kind || (tab === 'expenses' ? 'expense' : tab === 'stock' ? 'stock' : 'sale');
+      openSheet({ type: 'add', kind: kind, preset: {} });
+    }
+    else if (act === 'add-kind') openSheet({ type: 'add', kind: t.dataset.kind, preset: {} });
     else if (act === 'open-entry') openSheet({ type: 'entry', id: t.dataset.id });
     else if (act === 'open-person') openSheet({ type: 'person', key: t.dataset.key });
+    else if (act === 'open-product') openSheet({ type: 'product', id: t.dataset.id });
+    else if (act === 'open-expense') openSheet({ type: 'expense', id: t.dataset.id });
+    else if (act === 'sale-from') {
+      var p = products.find(function (x) { return x.id === t.dataset.id; });
+      if (p) openSheet({ type: 'add', kind: 'sale', preset: { activity: p.activity, productId: p.id } });
+    }
     else if (act === 'close') closeSheet();
     else if (act === 'settle') {
       var e = entries.find(function (x) { return x.id === t.dataset.id; });
       if (e) addPayment(e.id, bal(e), null);
-    } else if (act === 'del') {
-      if (t.dataset.armed) {
-        var id = t.dataset.id;
-        run(function () { return store.remove(id); }).then(function () { toast('Ligne supprimée.'); }, fail);
-      } else {
-        t.dataset.armed = '1'; t.textContent = 'Appuie encore pour supprimer';
-        setTimeout(function () { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Supprimer cette ligne'; } }, 4000);
-      }
-    } else if (act === 'copy') {
+    }
+    else if (act === 'del') arm(t, function () { S.e.remove(t.dataset.id); toast('Ligne supprimée.'); });
+    else if (act === 'del-expense') arm(t, function () { S.x.remove(t.dataset.id); toast('Dépense supprimée.'); });
+    else if (act === 'del-product') arm(t, function () { S.p.remove(t.dataset.id); toast('Produit supprimé.'); });
+    else if (act === 'copy') {
       var ta = $('#remind');
       var done = function () { toast('Message copié.'); };
       var sel = function () { ta.focus(); ta.select(); toast('Sélectionne puis copie le message.'); };
       try { navigator.clipboard.writeText(ta.value).then(done, sel); } catch (x) { sel(); }
-    } else if (act === 'export') exportCsv();
+    }
+    else if (act === 'export') exportCsv();
     else if (act === 'backup') backup();
     else if (act === 'restore') $('#restore').click();
+    else if (act === 'lock') lock();
+    else if (act === 'forgot') { gateMode = 'forgot'; renderGate(); }
+    else if (act === 'gate-back') { gateMode = 'main'; renderGate(); }
+    else if (act === 'wipe') arm(t, wipe);
   });
 
   document.addEventListener('submit', function (ev) {
     var f = ev.target;
     ev.preventDefault();
-    if (f.dataset.form === 'add') submitAdd(f);
-    else if (f.dataset.form === 'pay') {
-      var input = f.querySelector('input');
-      addPayment(f.dataset.id, Number(input.value), f.parentNode.querySelector('[data-err]'));
+    var k = f.dataset.form;
+    if (k === 'signup') doSignup(f);
+    else if (k === 'login') doLogin(f);
+    else if (k === 'add') submitSale(f);
+    else if (k === 'expense') submitExpense(f);
+    else if (k === 'stock') submitStock(f);
+    else if (k === 'pay') addPayment(f.dataset.id, Number(f.querySelector('input').value), f.parentNode.querySelector('[data-err]'));
+    else if (k === 'restock') {
+      var p = products.find(function (x) { return x.id === f.dataset.id; });
+      var err = f.querySelector('[data-err]');
+      var qty = Number(f.elements.qty.value), cost = Number(f.elements.cost.value) || 0;
+      if (!p) return;
+      if (!(qty > 0)) return showErr(err, 'Écris la quantité reçue.');
+      S.p.update(p.id, { lots: (p.lots || []).concat([{ date: f.elements.date.value || todayStr(), qty: qty, unitCost: cost }]) });
+      toast('Stock ajouté.');
+    }
+    else if (k === 'price') {
+      var price = Number(f.elements.price.value);
+      if (!(price > 0)) return showErr(f.querySelector('[data-err]'), 'Écris le nouveau prix.');
+      S.p.update(f.dataset.id, { unitPrice: price });
+      toast('Prix changé.');
     }
   });
-  document.addEventListener('change', function (ev) { if (ev.target.form && ev.target.form.id === 'addform') syncAdd(); });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (!t.form || t.form.id !== 'addform') return;
+    if (t.name === 'amount') t.form.dataset.amountTouched = '1';
+    else if (t.name === 'qty') syncSale();
+  });
+  document.addEventListener('change', function (ev) {
+    var f = ev.target.form;
+    if (!f) return;
+    if (f.id === 'addform') syncSale();
+    else if (f.id === 'stockform') syncStock();
+  });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && sheet) closeSheet(); });
 
   $('#restore').addEventListener('change', function () {
@@ -744,12 +1158,9 @@ textarea { resize: vertical; min-height: 72px; }
     r.onload = function () {
       try {
         var d = JSON.parse(r.result);
-        if (!d || !Array.isArray(d.entries)) throw new Error('bad');
-        var have = {};
-        entries.forEach(function (e) { have[e.id] = 1; });
-        var jobs = d.entries.filter(function (e) { return e && e.id && !have[e.id] && Number(e.amount) > 0; });
-        jobs.forEach(function (e) { store.add(e); });
-        toast(jobs.length + (jobs.length > 1 ? ' lignes restaurées.' : ' ligne restaurée.'));
+        if (!d || typeof d !== 'object' || (!Array.isArray(d.entries) && !Array.isArray(d.products) && !Array.isArray(d.expenses))) throw new Error('bad');
+        var n = restoreFrom(d);
+        toast(n + (n > 1 ? ' lignes restaurées.' : ' ligne restaurée.'));
       } catch (x) { toast('Ce fichier de sauvegarde n’est pas valide.'); }
     };
     r.readAsText(file);
@@ -757,11 +1168,18 @@ textarea { resize: vertical; min-height: 72px; }
   });
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
-  render();
-  initStore();
+  // ---------- start ----------
+  S.e = makeStore(K.E, function (l) { entries = l; render(); });
+  S.p = makeStore(K.P, function (l) { products = l; render(); });
+  S.x = makeStore(K.X, function (l) { expenses = l; render(); });
+  entries = S.e.list(); products = S.p.list(); expenses = S.x.list();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  account = loadAccount();
+  var inside = !!account && (lsGet(K.STAY) === '1' || ssGet(K.SESS) === '1');
+  if (inside) showApp(); else showGate();
 })();
 </script>
 </body>
