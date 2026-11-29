@@ -36,6 +36,7 @@ body { margin: 0; }
   --savons: #0B7F89;
   --gateaux: #C2410C;
   --pret: #6B5B95;
+  --c1: #B83280; --c2: #A16207; --c3: #C0392B; --c4: #5F7A1E; --c5: #1E6BB8; --c6: #8A5A3B; --c7: #56606B; --c8: #8E4EC6;
   --scrim: rgba(10, 18, 14, 0.5);
   --font-display: 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -46,6 +47,7 @@ body { margin: 0; }
     --accent: #4CC39A; --accent-fg: #06241A;
     --warn: #F5B25A; --warn-bg: #3A2A10; --bad: #FF8A7E; --bad-bg: #3B1814; --ok: #6FD99A; --ok-bg: #123222;
     --habits: #8E9BFF; --savons: #4FD1DA; --gateaux: #FF9A66; --pret: #B9A9F0;
+    --c1: #F58BC4; --c2: #E9B949; --c3: #FF8F80; --c4: #A9CF5B; --c5: #6AB0F3; --c6: #D2A07A; --c7: #A9B4BF; --c8: #C79BFF;
     --scrim: rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
@@ -55,6 +57,7 @@ body { margin: 0; }
   --accent: #4CC39A; --accent-fg: #06241A;
   --warn: #F5B25A; --warn-bg: #3A2A10; --bad: #FF8A7E; --bad-bg: #3B1814; --ok: #6FD99A; --ok-bg: #123222;
   --habits: #8E9BFF; --savons: #4FD1DA; --gateaux: #FF9A66; --pret: #B9A9F0;
+  --c1: #F58BC4; --c2: #E9B949; --c3: #FF8F80; --c4: #A9CF5B; --c5: #6AB0F3; --c6: #D2A07A; --c7: #A9B4BF; --c8: #C79BFF;
   --scrim: rgba(0, 0, 0, 0.6);
   color-scheme: dark;
 }
@@ -146,6 +149,9 @@ main { display: flex; flex-direction: column; gap: 18px; padding-top: 6px; }
   border-radius: 999px; padding: 7px 13px; font-size: 14px; font-weight: 600; cursor: pointer;
 }
 .chip input:checked + span, .chip button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.chip.sw span { display: inline-flex; padding: 8px; border-radius: 50%; }
+.chip.sw .dot { width: 20px; height: 20px; display: block; }
+.chip.sw input:checked + span { background: var(--surface); border-color: var(--fg); box-shadow: 0 0 0 2px var(--fg); }
 .chip input:focus-visible + span, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
@@ -311,12 +317,13 @@ th:first-child, td:first-child { text-align: left; }
     pret:    { label: 'Prêt d’argent', color: 'var(--pret)',    one: 'Prêt d’argent', ph: 'Argent prêté' }
   };
   var SALES = ['habits', 'savons', 'gateaux'];
+  var CNAMES = ['Rose', 'Or', 'Rouge', 'Olive', 'Bleu', 'Marron', 'Gris', 'Violet'];
   var K = {
     E: 'carnet_ventes_v1', P: 'amina_produits_v1', X: 'amina_depenses_v1',
-    ACC: 'amina_compte_v1', STAY: 'amina_rester_v1', SESS: 'amina_session_v1'
+    A: 'amina_activites_v1', ACC: 'amina_compte_v1', STAY: 'amina_rester_v1', SESS: 'amina_session_v1'
   };
 
-  var entries = [], products = [], expenses = [];
+  var entries = [], products = [], expenses = [], custom = [];
   var S = {};
   var account = null;
   var tab = 'home';
@@ -326,6 +333,19 @@ th:first-child, td:first-child { text-align: left; }
   var sheet = null;
   var gateMode = 'main';
   var errorNote = '';
+  var forceSheet = false;
+
+  function customOf(key) { return custom.find(function (c) { return c.id === key; }); }
+  function A(key) {
+    if (ACT[key]) return ACT[key];
+    var c = customOf(key);
+    if (c) return { label: c.name, color: 'var(--c' + c.ci + ')', one: c.name, ph: 'Ex. ' + c.name };
+    return { label: 'Autre', color: 'var(--muted)', one: 'Article', ph: '' };
+  }
+  function salesActs() { return SALES.concat(custom.map(function (c) { return c.id; })); }
+  function hasStock(a) { if (a === 'habits' || a === 'savons') return true; var c = customOf(a); return !!(c && c.stock); }
+  function stockActs() { return salesActs().filter(hasStock); }
+  function expenseActs() { return ['gateaux', 'habits', 'savons'].concat(custom.map(function (c) { return c.id; })); }
 
   function $(s) { return document.querySelector(s); }
   function esc(s) {
@@ -358,6 +378,7 @@ th:first-child, td:first-child { text-align: left; }
     try { var raw = localStorage.getItem(key); if (raw) mem = JSON.parse(raw) || []; } catch (e) { mem = []; }
     function persist() {
       if (!lsSet(key, JSON.stringify(mem))) errorNote = 'Impossible d’enregistrer sur ce téléphone. Ferme la navigation privée et réessaie.';
+      forceSheet = true;
       onChange(mem.slice());
     }
     return {
@@ -505,7 +526,7 @@ th:first-child, td:first-child { text-align: left; }
     showGate();
   }
   function wipe() {
-    [K.E, K.P, K.X, K.ACC, K.STAY].forEach(lsDel);
+    [K.E, K.P, K.X, K.A, K.ACC, K.STAY].forEach(lsDel);
     ssDel(K.SESS);
     location.reload();
   }
@@ -545,18 +566,19 @@ th:first-child, td:first-child { text-align: left; }
     var h = hello + '<section class="hero"><p class="eyebrow">À recevoir</p><p class="big money">' + esc(fmt(owed)) + '</p><p class="sub">' + esc(sub) + '</p>' +
       (owed > 0 ? '<button type="button" class="btn-light" data-act="tab" data-tab="credits">Voir qui me doit</button>' : '') + '</section>';
 
-    var st = SALES.map(actStats);
+    var AL = salesActs();
+    var st = AL.map(actStats);
     var total = sum(st, function (s) { return s.sales; });
     h += '<section class="acts"><div class="section-head"><h2 class="section-title">Rendu par activité</h2><span class="muted" style="font-size:13px">' + esc(periodLabel()) + '</span></div>';
     if (total > 0) {
-      h += '<div class="bar" aria-hidden="true">' + SALES.map(function (a, i) {
-        return st[i].sales > 0 ? '<span style="width:' + (st[i].sales / total * 100).toFixed(1) + '%;background:' + ACT[a].color + '"></span>' : '';
+      h += '<div class="bar" aria-hidden="true">' + AL.map(function (a, i) {
+        return st[i].sales > 0 ? '<span style="width:' + (st[i].sales / total * 100).toFixed(1) + '%;background:' + A(a).color + '"></span>' : '';
       }).join('') + '</div>';
     }
-    SALES.forEach(function (a, i) {
+    AL.forEach(function (a, i) {
       var s = st[i];
       var ps = productsOf(a);
-      h += '<article class="card"><div class="act-head"><span class="dot" style="background:' + ACT[a].color + '"></span><h3>' + esc(ACT[a].label) + '</h3><span class="count">' +
+      h += '<article class="card"><div class="act-head"><span class="dot" style="background:' + A(a).color + '"></span><h3>' + esc(A(a).label) + '</h3><span class="count">' +
         s.count + (s.count > 1 ? ' ventes' : ' vente') + '</span></div>' +
         '<dl class="kv4"><div><dt>Ventes</dt><dd class="money">' + esc(fmt(s.sales)) + '</dd></div>' +
         '<div><dt>Dépenses et coûts</dt><dd class="money">' + esc(fmt(s.costs)) + '</dd></div>' +
@@ -571,12 +593,12 @@ th:first-child, td:first-child { text-align: left; }
         '<dl class="kv4"><div><dt>Prêté</dt><dd class="money">' + esc(fmt(sum(loans, function (e) { return e.amount; }))) + '</dd></div>' +
         '<div><dt>Remboursé</dt><dd class="money">' + esc(fmt(sum(loans, function (e) { return Math.min(paid(e), e.amount); }))) + '</dd></div></dl></article>';
     }
-    h += '<p class="hint">Bénéfice = ventes − coût des articles vendus − dépenses.</p></section>';
+    h += '<p class="hint">Bénéfice = ventes − coût des articles vendus − dépenses.</p><button type="button" class="btn ghost" data-act="open-acts">Mes activités</button></section>';
     return h;
   }
 
   function rowHtml(e) {
-    var a = ACT[e.activity] || ACT.habits;
+    var a = A(e.activity) || ACT.habits;
     var title = esc(e.item || a.one) + (Number(e.qty) > 1 ? ' × ' + esc(e.qty) : '');
     var sub = (e.person ? esc(e.person) + ' · ' : '') + esc(dateFr(e.date));
     return '<button type="button" class="row" data-act="open-entry" data-id="' + esc(e.id) + '">' +
@@ -587,7 +609,7 @@ th:first-child, td:first-child { text-align: left; }
 
   function renderSales() {
     if (!entries.length) return emptyCard();
-    var chips = [['all', 'Tout']].concat(['habits', 'savons', 'gateaux', 'pret'].map(function (a) { return [a, ACT[a].label]; }));
+    var chips = [['all', 'Tout']].concat(salesActs().concat(['pret']).map(function (a) { return [a, A(a).label]; }));
     var h = '<div class="chips" role="group" aria-label="Filtrer par activité">' + chips.map(function (c) {
       return '<span class="chip"><button type="button" data-act="filter" data-f="' + c[0] + '" aria-pressed="' + (filterAct === c[0]) + '">' + esc(c[1]) + '</button></span>';
     }).join('') + '</div>';
@@ -598,7 +620,7 @@ th:first-child, td:first-child { text-align: left; }
   }
 
   function productRow(p) {
-    var r = remain(p), a = ACT[p.activity];
+    var r = remain(p), a = A(p.activity);
     var today = soldToday(p);
     var sub = (p.supplier ? 'pris chez ' + esc(p.supplier) + ' · ' : '') + 'vendu aujourd’hui : ' + today + ' · entré : ' + lotsIn(p);
     return '<button type="button" class="row" data-act="open-product" data-id="' + esc(p.id) + '">' +
@@ -614,17 +636,17 @@ th:first-child, td:first-child { text-align: left; }
         '<button type="button" class="btn" data-act="open-add" data-kind="stock">Ajouter un produit</button></section>';
     }
     var h = '';
-    ['habits', 'savons'].forEach(function (a) {
+    stockActs().forEach(function (a) {
       var list = productsOf(a);
       if (!list.length) return;
-      h += '<div class="section-head"><h2 class="section-title">' + esc(ACT[a].label) + '</h2><span class="muted" style="font-size:13px">' + num(sum(list, remain)) + ' en stock</span></div>' +
+      h += '<div class="section-head"><h2 class="section-title">' + esc(A(a).label) + '</h2><span class="muted" style="font-size:13px">' + num(sum(list, remain)) + ' en stock</span></div>' +
         '<div class="list">' + list.map(productRow).join('') + '</div>';
     });
     return h;
   }
 
   function renderExpenses() {
-    var chips = [['all', 'Tout'], ['gateaux', 'Gâteaux'], ['habits', 'Habits'], ['savons', 'Savons']];
+    var chips = [['all', 'Tout']].concat(expenseActs().map(function (a) { return [a, A(a).label]; }));
     var h = '<div class="chips" role="group" aria-label="Filtrer les dépenses">' + chips.map(function (c) {
       return '<span class="chip"><button type="button" data-act="xfilter" data-f="' + c[0] + '" aria-pressed="' + (filterX === c[0]) + '">' + esc(c[1]) + '</button></span>';
     }).join('') + '</div>';
@@ -636,7 +658,7 @@ th:first-child, td:first-child { text-align: left; }
     h += '<div class="section-head"><h2 class="section-title">' + esc(capFirst(periodLabel())) + '</h2><span class="muted money" style="font-size:13px">' + list.length + ' dépense' + (list.length > 1 ? 's' : '') + ' · ' + esc(fmt(sum(list, function (x) { return x.amount; }))) + '</span></div>';
     if (!list.length) return h + '<section class="card empty"><p>Aucune dépense pour cette période.</p></section>';
     return h + '<div class="list">' + list.map(function (x) {
-      var a = ACT[x.activity] || ACT.gateaux;
+      var a = A(x.activity) || ACT.gateaux;
       return '<button type="button" class="row" data-act="open-expense" data-id="' + esc(x.id) + '"><span class="dot" style="background:' + a.color + '"></span>' +
         '<span class="r-main"><span class="r-title">' + esc(x.label) + '</span><span class="r-sub">' + esc(a.label) + ' · ' + esc(dateFr(x.date)) + '</span></span>' +
         '<span class="r-side"><span class="money">' + esc(fmt(x.amount)) + '</span></span></button>';
@@ -719,7 +741,7 @@ th:first-child, td:first-child { text-align: left; }
   }
 
   function entryBlock(e) {
-    var a = ACT[e.activity] || ACT.habits;
+    var a = A(e.activity) || ACT.habits;
     var b = bal(e);
     var prod = e.productId ? products.find(function (p) { return p.id === e.productId; }) : null;
     var h = '<div class="eb"><div class="eb-head"><div><strong>' + esc(e.item || a.one) + (Number(e.qty) > 1 ? ' × ' + esc(e.qty) : '') + '</strong>' +
@@ -746,7 +768,7 @@ th:first-child, td:first-child { text-align: left; }
 
   function reminderText(name, list) {
     var open = list.filter(function (e) { return bal(e) > 0; });
-    var items = open.slice(0, 3).map(function (e) { return e.item || (ACT[e.activity] || ACT.habits).one; }).join(', ');
+    var items = open.slice(0, 3).map(function (e) { return e.item || (A(e.activity) || ACT.habits).one; }).join(', ');
     return 'Bonjour ' + (name === 'Sans nom' ? '' : name) + ', petit rappel : il te reste ' + fmt(sum(open, bal)) + ' à régler' + (items ? ' (' + items + ')' : '') + '. Merci beaucoup !';
   }
 
@@ -764,7 +786,7 @@ th:first-child, td:first-child { text-align: left; }
   }
 
   function productSheet(p) {
-    var a = ACT[p.activity];
+    var a = A(p.activity);
     var inn = lotsIn(p), sold = soldQty(p);
     var mine = entries.filter(function (e) { return e.productId === p.id; });
     var profit = sum(mine, function (e) { return e.amount; }) - sum(mine, function (e) { return e.cost; });
@@ -797,7 +819,7 @@ th:first-child, td:first-child { text-align: left; }
     if (sheet.type === 'entry') {
       var e = entries.find(function (x) { return x.id === sheet.id; });
       if (!e) return null;
-      return head(e.item || (ACT[e.activity] || ACT.habits).one) + entryBlock(e);
+      return head(e.item || (A(e.activity) || ACT.habits).one) + entryBlock(e);
     }
     if (sheet.type === 'person') {
       var list = entries.filter(function (x) { return pkey(x.person) === sheet.key; }).sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
@@ -818,12 +840,45 @@ th:first-child, td:first-child { text-align: left; }
     if (sheet.type === 'expense') {
       var x = expenses.find(function (y) { return y.id === sheet.id; });
       if (!x) return null;
-      var a = ACT[x.activity] || ACT.gateaux;
+      var a = A(x.activity) || ACT.gateaux;
       return head(x.label) + '<div class="eb"><dl class="kv3"><div><dt>Montant</dt><dd class="money">' + esc(fmt(x.amount)) + '</dd></div><div><dt>Activité</dt><dd>' + esc(a.label) + '</dd></div><div><dt>Date</dt><dd>' + esc(dateFr(x.date)) + '</dd></div></dl>' +
         (x.note ? '<p class="hint">' + esc(x.note) + '</p>' : '') +
         '<button type="button" class="btn small danger" data-act="del-expense" data-id="' + esc(x.id) + '" style="align-self:flex-start">Supprimer cette dépense</button></div>';
     }
+    if (sheet.type === 'acts') return actsSheet();
     return addHtml(sheet.kind, sheet.preset || {});
+  }
+
+  function actsSheet() {
+    var h = head('Mes activités') + '<p class="hint">Habits, Savons, Gâteaux et Prêt d’argent sont déjà là. Ajoute ici tes autres activités : chacune aura ses ventes, ses dépenses, son bénéfice et, si tu veux, son stock.</p>';
+    if (custom.length) {
+      h += '<div class="list">' + custom.map(function (c) {
+        return '<div class="row" style="cursor:default"><span class="dot" style="background:var(--c' + c.ci + ')"></span>' +
+          '<span class="r-main"><span class="r-title">' + esc(c.name) + '</span><span class="r-sub">' + (c.stock ? 'Avec stock' : 'Sans stock') + '</span></span>' +
+          '<button type="button" class="btn small danger" data-act="del-act" data-id="' + esc(c.id) + '">Supprimer</button></div>';
+      }).join('') + '</div>';
+    }
+    h += '<form class="card" data-form="act" id="actform" novalidate><h3 class="section-title">Nouvelle activité</h3>' +
+      '<div class="field"><label for="a-name">Nom de l’activité</label><input type="text" id="a-name" name="name" maxlength="30" autocomplete="off" placeholder="Jus, bijoux, perruques…"></div>' +
+      '<div class="field"><span class="legend">Couleur</span><div class="chips" role="radiogroup" aria-label="Couleur">' + CNAMES.map(function (n, i) {
+        return '<label class="chip sw"><input type="radio" name="ci" value="' + (i + 1) + '" aria-label="' + n + '"' + (i === 0 ? ' checked' : '') + '><span><i class="dot" style="background:var(--c' + (i + 1) + ')"></i></span></label>';
+      }).join('') + '</div></div>' +
+      '<label class="check"><input type="checkbox" name="stock">Cette activité a un stock</label>' +
+      '<p class="hint">Coche si tu achètes ou prends des pièces à revendre, comme les habits ou les savons. Laisse vide si tu fabriques toi-même, comme les gâteaux : tes achats se notent alors dans Dépenses.</p>' +
+      '<p class="err" id="acterr" hidden></p><button type="submit" class="btn">Ajouter l’activité</button></form>';
+    return h;
+  }
+  function submitAct(f) {
+    var err = $('#acterr');
+    var name = String(f.elements.name.value || '').trim();
+    if (!name) return showErr(err, 'Écris le nom de l’activité.');
+    var low = name.toLowerCase();
+    var taken = ['habits', 'savons', 'gâteaux', 'gateaux', 'prêt d’argent', 'pret'].concat(custom.map(function (c) { return c.name.toLowerCase(); }));
+    if (taken.indexOf(low) >= 0) return showErr(err, 'Une activité porte déjà ce nom.');
+    var radios = f.querySelectorAll('input[name="ci"]'), ci = 1;
+    radios.forEach(function (r) { if (r.checked) ci = Number(r.value) || 1; });
+    S.a.add({ name: name, ci: ci, stock: !!f.elements.stock.checked, created: Date.now() });
+    toast('Activité « ' + name + ' » ajoutée.');
   }
 
   function kindTabs(kind) {
@@ -833,8 +888,8 @@ th:first-child, td:first-child { text-align: left; }
   }
   function actRadios(list, selected) {
     return '<div class="chips">' + list.map(function (a) {
-      return '<label class="chip"><input type="radio" name="act" value="' + a + '"' + (a === selected ? ' checked' : '') + '><span>' + esc(ACT[a].label) + '</span></label>';
-    }).join('') + '</div>';
+      return '<label class="chip"><input type="radio" name="act" value="' + esc(a) + '"' + (a === selected ? ' checked' : '') + '><span>' + esc(A(a).label) + '</span></label>';
+    }).join('') + '<span class="chip"><button type="button" data-act="open-acts">+ Nouvelle</button></span></div>';
   }
   function peopleList() {
     var names = {};
@@ -847,7 +902,7 @@ th:first-child, td:first-child { text-align: left; }
     if (kind === 'expense') {
       var sugg = ['Farine', 'Sucre', 'Sucre vanillé', 'Sachets', 'Œufs', 'Beurre', 'Levure', 'Huile', 'Gaz', 'Transport'].map(function (s) { return '<option value="' + esc(s) + '"></option>'; }).join('');
       return h + '<form data-form="expense" id="expform" novalidate>' +
-        '<div class="field"><span class="legend">Pour quelle activité ?</span>' + actRadios(['gateaux', 'habits', 'savons'], preset.activity || 'gateaux') + '</div>' +
+        '<div class="field"><span class="legend">Pour quelle activité ?</span>' + actRadios(expenseActs(), preset.activity || 'gateaux') + '</div>' +
         '<div class="field"><label for="x-label">Ce que tu as acheté</label><input type="text" id="x-label" name="label" list="x-sugg" maxlength="80" autocomplete="off" placeholder="Farine, sucre vanillé, sachets…"><datalist id="x-sugg">' + sugg + '</datalist></div>' +
         '<div class="two"><div class="field"><label for="x-amount">Montant (FCFA)</label><input type="number" id="x-amount" name="amount" inputmode="numeric" min="1" step="1" placeholder="0"></div>' +
         '<div class="field"><label for="x-date">Date</label><input type="date" id="x-date" name="date" value="' + todayStr() + '"></div></div>' +
@@ -856,7 +911,7 @@ th:first-child, td:first-child { text-align: left; }
     }
     if (kind === 'stock') {
       return h + '<form data-form="stock" id="stockform" novalidate>' +
-        '<div class="field"><span class="legend">Activité</span>' + actRadios(['habits', 'savons'], preset.activity || 'habits') + '</div>' +
+        '<div class="field"><span class="legend">Activité</span>' + actRadios(stockActs(), preset.activity || 'habits') + '</div>' +
         '<div class="field"><label for="s-name">Nom du produit</label><input type="text" id="s-name" name="name" maxlength="80" autocomplete="off" placeholder="Robe wax, savon au karité…"></div>' +
         '<div class="field"><label for="s-supplier" id="l-supplier">Acheté chez (facultatif)</label><input type="text" id="s-supplier" name="supplier" maxlength="60" autocomplete="off" placeholder="Nom de la personne ou du marché"></div>' +
         '<div class="two"><div class="field"><label for="s-qty">Quantité reçue</label><input type="number" id="s-qty" name="qty" inputmode="numeric" min="1" step="1" placeholder="0"></div>' +
@@ -867,17 +922,17 @@ th:first-child, td:first-child { text-align: left; }
     }
     var act = preset.activity || 'habits';
     return h + '<form data-form="add" id="addform" novalidate>' +
-      '<div class="field"><span class="legend">Activité</span>' + actRadios(['habits', 'savons', 'gateaux', 'pret'], act) + '</div>' +
+      '<div class="field"><span class="legend">Activité</span>' + actRadios(salesActs().concat(['pret']), act) + '</div>' +
       '<div class="field" id="kindbox"><span class="legend">Paiement</span><div class="chips">' +
       '<label class="chip"><input type="radio" name="kind" value="paid" checked><span>Payé tout de suite</span></label>' +
       '<label class="chip"><input type="radio" name="kind" value="credit"><span>À crédit</span></label></div></div>' +
       '<div class="field" id="prodbox" hidden><label for="f-prod">Produit en stock</label><select id="f-prod" name="prod"></select><p class="hint" id="prodhint"></p></div>' +
       '<div class="field"><label for="f-person" id="l-person">Client (facultatif)</label><input type="text" id="f-person" name="person" list="people" autocomplete="off" maxlength="60" placeholder="Nom de la personne"><datalist id="people">' + peopleList() + '</datalist></div>' +
-      '<div class="field"><label for="f-item">Article</label><input type="text" id="f-item" name="item" maxlength="80" placeholder="' + esc(ACT[act].ph) + '"></div>' +
+      '<div class="field"><label for="f-item">Article</label><input type="text" id="f-item" name="item" maxlength="80" placeholder="' + esc(A(act).ph) + '"></div>' +
       '<div class="two"><div class="field"><label for="f-qty">Quantité</label><input type="number" id="f-qty" name="qty" inputmode="numeric" min="1" step="1" value="1"></div>' +
       '<div class="field"><label for="f-amount" id="l-amount">Montant total (FCFA)</label><input type="number" id="f-amount" name="amount" inputmode="numeric" min="1" step="1" placeholder="0"></div></div>' +
       '<div class="field" id="costbox"><label for="f-cost">Ton coût d’achat total (facultatif)</label><input type="number" id="f-cost" name="cost" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
-      '<p class="hint" id="gatehint" hidden>Farine, sucre, sachets… se notent dans l’onglet Dépenses.</p>' +
+      '<p class="hint" id="gatehint" hidden>Tes achats pour cette activité (farine, sucre, sachets…) se notent dans l’onglet Dépenses.</p>' +
       '<div class="field"><label for="f-date">Date</label><input type="date" id="f-date" name="date" value="' + todayStr() + '"></div>' +
       '<div class="two" id="creditbox" hidden><div class="field"><label for="f-deposit">Déjà versé (acompte)</label><input type="number" id="f-deposit" name="deposit" inputmode="numeric" min="0" step="1" placeholder="0"></div>' +
       '<div class="field"><label for="f-due">À payer avant le</label><input type="date" id="f-due" name="due"></div></div>' +
@@ -893,7 +948,7 @@ th:first-child, td:first-child { text-align: left; }
     $('#kindbox').hidden = act === 'pret';
     $('#creditbox').hidden = kind !== 'credit';
     var sel = f.elements.prod, cur = sel.value;
-    var list = (act === 'habits' || act === 'savons') ? productsOf(act) : [];
+    var list = hasStock(act) ? productsOf(act) : [];
     sel.innerHTML = '<option value="">Hors stock</option>' + list.map(function (p) {
       return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (reste ' + remain(p) + ')</option>';
     }).join('');
@@ -901,11 +956,11 @@ th:first-child, td:first-child { text-align: left; }
     $('#prodbox').hidden = !list.length;
     var p = products.find(function (x) { return x.id === sel.value; });
     $('#prodhint').textContent = p ? 'Il reste ' + remain(p) + ' en stock.' : '';
-    $('#costbox').hidden = !(act === 'habits' || act === 'savons') || !!p;
-    $('#gatehint').hidden = act !== 'gateaux';
+    $('#costbox').hidden = !hasStock(act) || !!p;
+    $('#gatehint').hidden = hasStock(act) || act === 'pret';
     $('#l-person').textContent = kind === 'credit' ? 'Client (obligatoire)' : 'Client (facultatif)';
     $('#l-amount').textContent = act === 'pret' ? 'Somme prêtée (FCFA)' : 'Montant total (FCFA)';
-    $('#f-item').placeholder = p ? p.name : ACT[act].ph;
+    $('#f-item').placeholder = p ? p.name : A(act).ph;
     if (p && f.dataset.amountTouched !== '1') f.elements.amount.value = (Number(p.unitPrice) || 0) * (Number(f.elements.qty.value) || 1);
   }
   function syncStock() {
@@ -943,7 +998,8 @@ th:first-child, td:first-child { text-align: left; }
   function refreshSheet() {
     if (!sheet || sheet.type === 'add') return;
     var a = document.activeElement;
-    if (a && $('#panel').contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.value) return;
+    if (!forceSheet && a && $('#panel').contains(a) && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') && a.value) return;
+    forceSheet = false;
     var html = sheetHtml();
     if (html === null) { closeSheet(); return; }
     var top = $('#panel').scrollTop;
@@ -984,7 +1040,7 @@ th:first-child, td:first-child { text-align: left; }
     var amount = Number(fd.get('amount'));
     var qty = Number(fd.get('qty')) || 1;
     var date = String(fd.get('date') || '') || todayStr();
-    var prod = (act === 'habits' || act === 'savons') ? products.find(function (p) { return p.id === String(fd.get('prod') || ''); }) : null;
+    var prod = hasStock(act) ? products.find(function (p) { return p.id === String(fd.get('prod') || ''); }) : null;
     if (!(amount > 0)) return bad('Écris le montant.');
     if (kind === 'credit' && !person) return bad('Écris le nom de la personne pour suivre son crédit.');
     if (prod && qty > remain(prod)) return bad('Il ne reste que ' + remain(prod) + ' en stock pour « ' + prod.name + ' ».');
@@ -993,12 +1049,12 @@ th:first-child, td:first-child { text-align: left; }
     var costRaw = String(fd.get('cost') || '');
     var cost = null;
     if (prod) cost = Math.round(avgCost(prod) * qty);
-    else if ((act === 'habits' || act === 'savons') && costRaw !== '') cost = Number(costRaw);
+    else if (hasStock(act) && costRaw !== '') cost = Number(costRaw);
     var payments = [];
     if (kind === 'paid') payments = [{ amount: amount, date: date }];
     else if (deposit > 0) payments = [{ amount: deposit, date: date }];
     var obj = {
-      activity: act, item: String(fd.get('item') || '').trim() || (prod ? prod.name : ACT[act].one), qty: qty, person: person,
+      activity: act, item: String(fd.get('item') || '').trim() || (prod ? prod.name : A(act).one), qty: qty, person: person,
       amount: amount, cost: cost, date: date, due: kind === 'credit' ? String(fd.get('due') || '') : '',
       note: String(fd.get('note') || '').trim(), onCredit: kind === 'credit', payments: payments, created: Date.now()
     };
@@ -1046,18 +1102,18 @@ th:first-child, td:first-child { text-align: left; }
   function exportCsv() {
     var rows = [['Date', 'Activité', 'Client', 'Article', 'Quantité', 'Montant', 'Coût', 'Payé', 'Reste', 'Échéance', 'Note']];
     entries.slice().sort(sortByDateDesc).forEach(function (e) {
-      rows.push([e.date, (ACT[e.activity] || {}).label, e.person, e.item, e.qty, e.amount, e.cost, paid(e), bal(e), e.due, e.note]);
+      rows.push([e.date, (A(e.activity) || {}).label, e.person, e.item, e.qty, e.amount, e.cost, paid(e), bal(e), e.due, e.note]);
     });
     var csv = '﻿' + rows.map(function (r) { return r.map(csvEscape).join(';'); }).join('\r\n');
     saveFile('amina-rasma.csv', csv, 'text/csv;charset=utf-8');
   }
   function backup() {
-    saveFile('amina-rasma-sauvegarde-' + todayStr() + '.json', JSON.stringify({ app: 'amina-rasma', version: 2, entries: entries, products: products, expenses: expenses }), 'application/json');
+    saveFile('amina-rasma-sauvegarde-' + todayStr() + '.json', JSON.stringify({ app: 'amina-rasma', version: 3, activities: custom, entries: entries, products: products, expenses: expenses }), 'application/json');
     toast('Sauvegarde créée.');
   }
   function restoreFrom(d) {
     var n = 0;
-    [['entries', S.e, entries], ['products', S.p, products], ['expenses', S.x, expenses]].forEach(function (c) {
+    [['activities', S.a, custom], ['entries', S.e, entries], ['products', S.p, products], ['expenses', S.x, expenses]].forEach(function (c) {
       var have = {};
       c[2].forEach(function (x) { have[x.id] = 1; });
       (Array.isArray(d[c[0]]) ? d[c[0]] : []).forEach(function (x) {
@@ -1084,6 +1140,7 @@ th:first-child, td:first-child { text-align: left; }
     else if (act === 'open-person') openSheet({ type: 'person', key: t.dataset.key });
     else if (act === 'open-product') openSheet({ type: 'product', id: t.dataset.id });
     else if (act === 'open-expense') openSheet({ type: 'expense', id: t.dataset.id });
+    else if (act === 'open-acts') openSheet({ type: 'acts' });
     else if (act === 'sale-from') {
       var p = products.find(function (x) { return x.id === t.dataset.id; });
       if (p) openSheet({ type: 'add', kind: 'sale', preset: { activity: p.activity, productId: p.id } });
@@ -1096,6 +1153,12 @@ th:first-child, td:first-child { text-align: left; }
     else if (act === 'del') arm(t, function () { S.e.remove(t.dataset.id); toast('Ligne supprimée.'); });
     else if (act === 'del-expense') arm(t, function () { S.x.remove(t.dataset.id); toast('Dépense supprimée.'); });
     else if (act === 'del-product') arm(t, function () { S.p.remove(t.dataset.id); toast('Produit supprimé.'); });
+    else if (act === 'del-act') arm(t, function () {
+      var id = t.dataset.id;
+      var used = entries.some(function (e) { return e.activity === id; }) || products.some(function (p) { return p.activity === id; }) || expenses.some(function (x) { return x.activity === id; });
+      if (used) { toast('Cette activité contient déjà des lignes. Supprime-les d’abord.'); return; }
+      S.a.remove(id); toast('Activité supprimée.');
+    });
     else if (act === 'copy') {
       var ta = $('#remind');
       var done = function () { toast('Message copié.'); };
@@ -1118,6 +1181,7 @@ th:first-child, td:first-child { text-align: left; }
     if (k === 'signup') doSignup(f);
     else if (k === 'login') doLogin(f);
     else if (k === 'add') submitSale(f);
+    else if (k === 'act') submitAct(f);
     else if (k === 'expense') submitExpense(f);
     else if (k === 'stock') submitStock(f);
     else if (k === 'pay') addPayment(f.dataset.id, Number(f.querySelector('input').value), f.parentNode.querySelector('[data-err]'));
@@ -1158,7 +1222,7 @@ th:first-child, td:first-child { text-align: left; }
     r.onload = function () {
       try {
         var d = JSON.parse(r.result);
-        if (!d || typeof d !== 'object' || (!Array.isArray(d.entries) && !Array.isArray(d.products) && !Array.isArray(d.expenses))) throw new Error('bad');
+        if (!d || typeof d !== 'object' || (!Array.isArray(d.entries) && !Array.isArray(d.products) && !Array.isArray(d.expenses) && !Array.isArray(d.activities))) throw new Error('bad');
         var n = restoreFrom(d);
         toast(n + (n > 1 ? ' lignes restaurées.' : ' ligne restaurée.'));
       } catch (x) { toast('Ce fichier de sauvegarde n’est pas valide.'); }
@@ -1175,7 +1239,8 @@ th:first-child, td:first-child { text-align: left; }
   S.e = makeStore(K.E, function (l) { entries = l; render(); });
   S.p = makeStore(K.P, function (l) { products = l; render(); });
   S.x = makeStore(K.X, function (l) { expenses = l; render(); });
-  entries = S.e.list(); products = S.p.list(); expenses = S.x.list();
+  S.a = makeStore(K.A, function (l) { custom = l; render(); });
+  entries = S.e.list(); products = S.p.list(); expenses = S.x.list(); custom = S.a.list();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   account = loadAccount();
   var inside = !!account && (lsGet(K.STAY) === '1' || ssGet(K.SESS) === '1');
