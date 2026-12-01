@@ -379,7 +379,7 @@ th:first-child, td:first-child { text-align: left; }
     function persist() {
       if (!lsSet(key, JSON.stringify(mem))) errorNote = 'Impossible d’enregistrer sur ce téléphone. Ferme la navigation privée et réessaie.';
       forceSheet = true;
-      onChange(mem.slice());
+      try { onChange(mem.slice()); } catch (e) { errorNote = 'Erreur d’affichage : ' + (e && e.message); }
     }
     return {
       list: function () { return mem.slice(); },
@@ -719,6 +719,12 @@ th:first-child, td:first-child { text-align: left; }
   }
 
   function render() {
+    try { renderInner(); }
+    catch (e) {
+      try { $('#view').innerHTML = '<section class="card"><p class="err">Une erreur est survenue : ' + esc(e && e.message) + '</p><p class="hint">Fais une capture de cet écran et envoie-la. Tes données ne sont pas perdues.</p></section>'; } catch (x) {}
+    }
+  }
+  function renderInner() {
     document.querySelectorAll('[data-act="period"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.period === period)); });
     document.querySelectorAll('.tabs [data-tab]').forEach(function (b) {
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -852,7 +858,7 @@ th:first-child, td:first-child { text-align: left; }
   function actsSheet() {
     var h = head('Mes activités') + '<p class="hint">Habits, Savons, Gâteaux et Prêt d’argent sont déjà là (avec stock pour les trois premiers). Ajoute ici tes autres activités : chacune aura ses ventes, ses dépenses, son bénéfice et, si tu veux, son stock.</p>';
     if (custom.length) {
-      h += '<div class="list">' + custom.map(function (c) {
+      h += '<p class="section-title">Tes activités (' + custom.length + ')</p><div class="list">' + custom.map(function (c) {
         return '<div class="row" style="cursor:default"><span class="dot" style="background:var(--c' + c.ci + ')"></span>' +
           '<span class="r-main"><span class="r-title">' + esc(c.name) + '</span><span class="r-sub">' + (c.stock ? 'Avec stock' : 'Sans stock') + '</span></span>' +
           '<button type="button" class="btn small ghost" data-act="toggle-stock" data-id="' + esc(c.id) + '">' + (c.stock ? 'Sans stock' : 'Avec stock') + '</button>' +
@@ -874,8 +880,13 @@ th:first-child, td:first-child { text-align: left; }
     var name = String(f.elements.name.value || '').trim();
     if (!name) return showErr(err, 'Écris le nom de l’activité.');
     var low = name.toLowerCase();
-    var taken = ['habits', 'savons', 'gâteaux', 'gateaux', 'prêt d’argent', 'pret'].concat(custom.map(function (c) { return c.name.toLowerCase(); }));
-    if (taken.indexOf(low) >= 0) return showErr(err, 'Une activité porte déjà ce nom.');
+    var same = custom.find(function (c) { return String(c.name).trim().toLowerCase() === low; });
+    if (same) {
+      openSheet({ type: 'acts' });
+      toast('« ' + same.name + ' » existe déjà : ' + (same.stock ? 'elle a un stock.' : 'touche « Avec stock » pour l’activer.'));
+      return;
+    }
+    if (['habits', 'savons', 'gâteaux', 'gateaux', 'prêt d’argent', 'pret'].indexOf(low) >= 0) return showErr(err, 'Cette activité existe déjà dans l’appli (Habits, Savons, Gâteaux ou Prêt d’argent).');
     var radios = f.querySelectorAll('input[name="ci"]'), ci = 1;
     radios.forEach(function (r) { if (r.checked) ci = Number(r.value) || 1; });
     S.a.add({ name: name, ci: ci, stock: !!f.elements.stock.checked, created: Date.now() });
