@@ -343,7 +343,7 @@ th:first-child, td:first-child { text-align: left; }
     return { label: 'Autre', color: 'var(--muted)', one: 'Article', ph: '' };
   }
   function salesActs() { return SALES.concat(custom.map(function (c) { return c.id; })); }
-  function hasStock(a) { if (a === 'habits' || a === 'savons' || a === 'gateaux') return true; var c = customOf(a); return !!(c && c.stock); }
+  function hasStock(a) { if (a === 'habits' || a === 'savons') return true; var c = customOf(a); return !!(c && c.stock); }
   function stockActs() { return salesActs().filter(hasStock); }
   function expenseActs() { return ['gateaux', 'habits', 'savons'].concat(custom.map(function (c) { return c.id; })); }
 
@@ -379,7 +379,7 @@ th:first-child, td:first-child { text-align: left; }
     function persist() {
       if (!lsSet(key, JSON.stringify(mem))) errorNote = 'Impossible d’enregistrer sur ce téléphone. Ferme la navigation privée et réessaie.';
       forceSheet = true;
-      try { onChange(mem.slice()); } catch (e) { errorNote = 'Erreur d’affichage : ' + (e && e.message); }
+      onChange(mem.slice());
     }
     return {
       list: function () { return mem.slice(); },
@@ -632,7 +632,7 @@ th:first-child, td:first-child { text-align: left; }
   function renderStock() {
     if (!products.length) {
       return '<section class="card empty"><h2>Aucun produit en stock</h2>' +
-        '<p>Ajoute ce que tu as acheté ou fabriqué : habits, savons, gâteaux… Chaque vente fera baisser le stock toute seule.</p>' +
+        '<p>Ajoute ce que tu as acheté (habits) ou pris chez quelqu’un (savons). Chaque vente fera baisser le stock toute seule.</p>' +
         '<button type="button" class="btn" data-act="open-add" data-kind="stock">Ajouter un produit</button></section>';
     }
     var h = '';
@@ -719,12 +719,6 @@ th:first-child, td:first-child { text-align: left; }
   }
 
   function render() {
-    try { renderInner(); }
-    catch (e) {
-      try { $('#view').innerHTML = '<section class="card"><p class="err">Une erreur est survenue : ' + esc(e && e.message) + '</p><p class="hint">Fais une capture de cet écran et envoie-la. Tes données ne sont pas perdues.</p></section>'; } catch (x) {}
-    }
-  }
-  function renderInner() {
     document.querySelectorAll('[data-act="period"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.period === period)); });
     document.querySelectorAll('.tabs [data-tab]').forEach(function (b) {
       if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -856,12 +850,11 @@ th:first-child, td:first-child { text-align: left; }
   }
 
   function actsSheet() {
-    var h = head('Mes activités') + '<p class="hint">Habits, Savons, Gâteaux et Prêt d’argent sont déjà là (avec stock pour les trois premiers). Ajoute ici tes autres activités : chacune aura ses ventes, ses dépenses, son bénéfice et, si tu veux, son stock.</p>';
+    var h = head('Mes activités') + '<p class="hint">Habits, Savons, Gâteaux et Prêt d’argent sont déjà là. Ajoute ici tes autres activités : chacune aura ses ventes, ses dépenses, son bénéfice et, si tu veux, son stock.</p>';
     if (custom.length) {
-      h += '<p class="section-title">Tes activités (' + custom.length + ')</p><div class="list">' + custom.map(function (c) {
+      h += '<div class="list">' + custom.map(function (c) {
         return '<div class="row" style="cursor:default"><span class="dot" style="background:var(--c' + c.ci + ')"></span>' +
           '<span class="r-main"><span class="r-title">' + esc(c.name) + '</span><span class="r-sub">' + (c.stock ? 'Avec stock' : 'Sans stock') + '</span></span>' +
-          '<button type="button" class="btn small ghost" data-act="toggle-stock" data-id="' + esc(c.id) + '">' + (c.stock ? 'Sans stock' : 'Avec stock') + '</button>' +
           '<button type="button" class="btn small danger" data-act="del-act" data-id="' + esc(c.id) + '">Supprimer</button></div>';
       }).join('') + '</div>';
     }
@@ -880,13 +873,8 @@ th:first-child, td:first-child { text-align: left; }
     var name = String(f.elements.name.value || '').trim();
     if (!name) return showErr(err, 'Écris le nom de l’activité.');
     var low = name.toLowerCase();
-    var same = custom.find(function (c) { return String(c.name).trim().toLowerCase() === low; });
-    if (same) {
-      openSheet({ type: 'acts' });
-      toast('« ' + same.name + ' » existe déjà : ' + (same.stock ? 'elle a un stock.' : 'touche « Avec stock » pour l’activer.'));
-      return;
-    }
-    if (['habits', 'savons', 'gâteaux', 'gateaux', 'prêt d’argent', 'pret'].indexOf(low) >= 0) return showErr(err, 'Cette activité existe déjà dans l’appli (Habits, Savons, Gâteaux ou Prêt d’argent).');
+    var taken = ['habits', 'savons', 'gâteaux', 'gateaux', 'prêt d’argent', 'pret'].concat(custom.map(function (c) { return c.name.toLowerCase(); }));
+    if (taken.indexOf(low) >= 0) return showErr(err, 'Une activité porte déjà ce nom.');
     var radios = f.querySelectorAll('input[name="ci"]'), ci = 1;
     radios.forEach(function (r) { if (r.checked) ci = Number(r.value) || 1; });
     S.a.add({ name: name, ci: ci, stock: !!f.elements.stock.checked, created: Date.now() });
@@ -930,8 +918,7 @@ th:first-child, td:first-child { text-align: left; }
         '<div class="field"><label for="s-cost" id="l-cost">Prix d’achat par pièce</label><input type="number" id="s-cost" name="cost" inputmode="numeric" min="0" step="1" placeholder="0"></div></div>' +
         '<div class="two"><div class="field"><label for="s-price">Prix de vente par pièce</label><input type="number" id="s-price" name="price" inputmode="numeric" min="1" step="1" placeholder="0"></div>' +
         '<div class="field"><label for="s-date">Date</label><input type="date" id="s-date" name="date" value="' + todayStr() + '"></div></div>' +
-        '<p class="hint" id="stockhint" hidden>Pour les gâteaux, tes achats (farine, sucre, sachets…) se notent dans l’onglet Dépenses. Mets 0 comme coût par gâteau pour ne pas les compter deux fois.</p>' +
-      '<p class="err" id="stockerr" hidden></p><button type="submit" class="btn">Ajouter au stock</button></form>';
+        '<p class="err" id="stockerr" hidden></p><button type="submit" class="btn">Ajouter au stock</button></form>';
     }
     var act = preset.activity || 'habits';
     return h + '<form data-form="add" id="addform" novalidate>' +
@@ -970,8 +957,7 @@ th:first-child, td:first-child { text-align: left; }
     var p = products.find(function (x) { return x.id === sel.value; });
     $('#prodhint').textContent = p ? 'Il reste ' + remain(p) + ' en stock.' : '';
     $('#costbox').hidden = !hasStock(act) || !!p;
-    $('#gatehint').hidden = act === 'pret' || (hasStock(act) && act !== 'gateaux');
-    $('#gatehint').textContent = act === 'gateaux' ? 'Pour que le stock de gâteaux baisse, choisis le produit ci-dessus. Tes achats (farine, sucre…) se notent dans Dépenses.' : 'Tes achats pour cette activité (farine, sucre, sachets…) se notent dans l’onglet Dépenses.';
+    $('#gatehint').hidden = hasStock(act) || act === 'pret';
     $('#l-person').textContent = kind === 'credit' ? 'Client (obligatoire)' : 'Client (facultatif)';
     $('#l-amount').textContent = act === 'pret' ? 'Somme prêtée (FCFA)' : 'Montant total (FCFA)';
     $('#f-item').placeholder = p ? p.name : A(act).ph;
@@ -979,11 +965,10 @@ th:first-child, td:first-child { text-align: left; }
   }
   function syncStock() {
     var f = $('#stockform'); if (!f) return;
-    var act = f.elements.act.value, savon = act === 'savons', gat = act === 'gateaux';
-    $('#l-supplier').textContent = gat ? 'Remarque (facultatif)' : savon ? 'Pris chez (facultatif)' : 'Acheté chez (facultatif)';
-    $('#l-cost').textContent = gat ? 'Coût par gâteau (0 si tu notes déjà tes achats dans Dépenses)' : savon ? 'Prix à payer par savon' : 'Prix d’achat par pièce';
-    $('#s-name').placeholder = gat ? 'Gâteau chocolat, beignets…' : savon ? 'Savon au karité, au moringa…' : act === 'habits' ? 'Robe wax, pagne, chemise…' : 'Nom du produit';
-    $('#stockhint').hidden = !gat;
+    var savon = f.elements.act.value === 'savons';
+    $('#l-supplier').textContent = savon ? 'Pris chez (facultatif)' : 'Acheté chez (facultatif)';
+    $('#l-cost').textContent = savon ? 'Prix à payer par savon' : 'Prix d’achat par pièce';
+    $('#s-name').placeholder = savon ? 'Savon au karité, au moringa…' : 'Robe wax, pagne, chemise…';
   }
 
   function openSheet(s) {
@@ -1168,13 +1153,6 @@ th:first-child, td:first-child { text-align: left; }
     else if (act === 'del') arm(t, function () { S.e.remove(t.dataset.id); toast('Ligne supprimée.'); });
     else if (act === 'del-expense') arm(t, function () { S.x.remove(t.dataset.id); toast('Dépense supprimée.'); });
     else if (act === 'del-product') arm(t, function () { S.p.remove(t.dataset.id); toast('Produit supprimé.'); });
-    else if (act === 'toggle-stock') {
-      var c = customOf(t.dataset.id);
-      if (c) {
-        if (c.stock && productsOf(c.id).length) toast('Supprime d’abord les produits en stock de cette activité.');
-        else { S.a.update(c.id, { stock: !c.stock }); toast(c.stock ? 'Le stock est retiré.' : 'Le stock est activé : ajoute un produit dans l’onglet Stock.'); }
-      }
-    }
     else if (act === 'del-act') arm(t, function () {
       var id = t.dataset.id;
       var used = entries.some(function (e) { return e.activity === id; }) || products.some(function (p) { return p.activity === id; }) || expenses.some(function (x) { return x.activity === id; });
